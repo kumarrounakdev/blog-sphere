@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f4f0e7"/>
+  <rect x="0.5" y="0.5" width="1199" height="629" fill="none" stroke="#cfc7b8"/>
+  <circle cx="150" cy="640" r="34" fill="none" stroke="#26231e" stroke-opacity="0.583" stroke-width="1"/>
+  <circle cx="150" cy="640" r="68" fill="none" stroke="#26231e" stroke-opacity="0.546" stroke-width="1"/>
+  <circle cx="150" cy="640" r="102" fill="none" stroke="#26231e" stroke-opacity="0.509" stroke-width="1"/>
+  <circle cx="150" cy="640" r="136" fill="none" stroke="#26231e" stroke-opacity="0.472" stroke-width="1"/>
+  <circle cx="150" cy="640" r="170" fill="none" stroke="#26231e" stroke-opacity="0.435" stroke-width="1"/>
+  <circle cx="150" cy="640" r="204" fill="none" stroke="#26231e" stroke-opacity="0.398" stroke-width="1"/>
+  <circle cx="150" cy="640" r="238" fill="none" stroke="#26231e" stroke-opacity="0.361" stroke-width="1"/>
+  <circle cx="150" cy="640" r="272" fill="none" stroke="#26231e" stroke-opacity="0.324" stroke-width="1"/>
+  <circle cx="150" cy="640" r="306" fill="none" stroke="#26231e" stroke-opacity="0.287" stroke-width="1"/>
+  <circle cx="150" cy="640" r="340" fill="none" stroke="#26231e" stroke-opacity="0.250" stroke-width="1"/>
+  <circle cx="150" cy="640" r="374" fill="none" stroke="#26231e" stroke-opacity="0.213" stroke-width="1"/>
+  <circle cx="150" cy="640" r="408" fill="none" stroke="#26231e" stroke-opacity="0.176" stroke-width="1"/>
+  <circle cx="150" cy="640" r="30" fill="#26231e"/>
+  <line x1="700" y1="120" x2="700" y2="510" stroke="#26231e" stroke-opacity="0.14" stroke-width="1"/>
+  <line x1="796" y1="120" x2="796" y2="510" stroke="#26231e" stroke-opacity="0.14" stroke-width="1"/>
+  <line x1="892" y1="120" x2="892" y2="510" stroke="#26231e" stroke-opacity="0.14" stroke-width="1"/>
+  <line x1="988" y1="120" x2="988" y2="510" stroke="#26231e" stroke-opacity="0.14" stroke-width="1"/>
+</svg>

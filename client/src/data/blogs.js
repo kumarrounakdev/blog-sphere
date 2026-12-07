@@ -1,0 +1,88 @@
+export const topics = ['JavaScript', 'React', 'Node.js', 'MongoDB', 'CSS', 'Career'];
+
+export const blogs = [
+  {
+    _id: '1',
+    title: 'Why Every React Developer Should Understand the Render Cycle',
+    slug: 'understand-the-react-render-cycle',
+    excerpt:
+      'State updates feel magic until they do not. Here is the mental model that finally made re-renders predictable for me.',
+    coverImage: '/covers/react.svg',
+    category: { name: 'React', slug: 'react' },
+    author: { name: 'Rounak Kumar' },
+    publishedAt: '2026-12-05T09:30:00.000Z',
+    viewsCount: 1284,
+    likesCount: 87,
+    featured: true,
+  },
+  {
+    _id: '2',
+    title: 'A Practical Guide to MongoDB Aggregation Pipelines',
+    slug: 'mongodb-aggregation-pipelines',
+    excerpt:
+      'Match, group, look up and project: the four stages that cover most real reporting queries, explained with examples.',
+    coverImage: '/covers/mongodb.svg',
+    category: { name: 'MongoDB', slug: 'mongodb' },
+    author: { name: 'Ananya Rao' },
+    publishedAt: '2026-12-03T06:15:00.000Z',
+    viewsCount: 964,
+    likesCount: 54,
+    featured: false,
+  },
+  {
+    _id: '3',
+    title: 'Designing REST APIs That Age Well',
+    slug: 'designing-rest-apis-that-age-well',
+    excerpt:
+      'Versioning, consistent error shapes and boring endpoint names. Small decisions that save you from a painful rewrite.',
+    coverImage: '/covers/nodejs.svg',
+    category: { name: 'Node.js', slug: 'nodejs' },
+    author: { name: 'Vikram Shah' },
+    publishedAt: '2026-11-30T11:45:00.000Z',
+    viewsCount: 2103,
+    likesCount: 131,
+    featured: false,
+  },
+  {
+    _id: '4',
+    title: 'CSS Grid Is Not Scary: A Visual Introduction',
+    slug: 'css-grid-visual-introduction',
+    excerpt:
+      'Stop fighting float and flexbox for page layouts. A few grid properties handle the whole job.',
+    coverImage: '/covers/css.svg',
+    category: { name: 'CSS', slug: 'css' },
+    author: { name: 'Priya Nair' },
+    publishedAt: '2026-11-27T08:20:00.000Z',
+    viewsCount: 1742,
+    likesCount: 98,
+    featured: false,
+  },
+  {
+    _id: '5',
+    title: 'From Bootcamp to First Offer: What Actually Helped',
+    slug: 'bootcamp-to-first-offer',
+    excerpt:
+      'Portfolio projects, mock interviews and a lot of rejections. An honest account of the six-month job hunt.',
+    coverImage: '/covers/career.svg',
+    category: { name: 'Career', slug: 'career' },
+    author: { name: 'Arjun Mehta' },
+    publishedAt: '2026-11-24T14:05:00.000Z',
+    viewsCount: 3120,
+    likesCount: 210,
+    featured: false,
+  },
+  {
+    _id: '6',
+    title: 'Modern JavaScript Patterns Worth Learning in 2026',
+    slug: 'modern-javascript-patterns-2026',
+    excerpt:
+      'Optional chaining, nullish coalescing, immutable array methods and modules: the patterns that keep code readable.',
+    coverImage: '/covers/javascript.svg',
+    category: { name: 'JavaScript', slug: 'javascript' },
+    author: { name: 'Sneha Iyer' },
+    publishedAt: '2026-11-21T10:00:00.000Z',
+    viewsCount: 1458,
+    likesCount: 76,
+    featured: false,
+  },
+];
