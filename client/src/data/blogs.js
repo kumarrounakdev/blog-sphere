@@ -14,6 +14,9 @@ export const blogs = [
     viewsCount: 1284,
     likesCount: 87,
     featured: true,
+    tags: ['react', 'rendering', 'performance'],
+    content:
+      'Every React component is a function that returns UI for the current state. When state changes, React calls that function again and compares the result with the previous tree. Understanding that loop removes most of the mystery around re-renders.\n\nA render is not the same thing as a DOM update. React may render a component several times and still leave the browser untouched if the output is identical. The expensive part is usually the work you do inside the component body, not React itself.\n\nOnce that clicked, I started asking different questions. Is this value derived from state? Can it be computed during render instead of stored? The render cycle stopped feeling like magic and started feeling like a predictable pipeline.',
   },
   {
     _id: '2',
@@ -28,6 +31,9 @@ export const blogs = [
     viewsCount: 964,
     likesCount: 54,
     featured: false,
+    tags: ['mongodb', 'aggregation', 'backend'],
+    content:
+      'Most reporting queries start with a filter and end with a shape. The aggregation pipeline gives you both: $match narrows the documents, and $project decides which fields survive to the response.\n\nThe stage that pays for itself is $group. Counting posts per category or averaging reading time per author is a single stage, not a loop in application code. Pair it with $sort and you have a leaderboard without pulling every document into Node.\n\n$lookup joins another collection, but use it deliberately. Joins are powerful and easy to overuse. If a query needs three lookups to render one card, that is a signal that the schema or the endpoint should be simplified.',
   },
   {
     _id: '3',
@@ -42,6 +48,9 @@ export const blogs = [
     viewsCount: 2103,
     likesCount: 131,
     featured: false,
+    tags: ['node', 'api', 'rest'],
+    content:
+      'The best API endpoints are boring. A resource name, a verb from HTTP and a predictable response shape beat clever URLs every time. When in doubt, copy the conventions of an API you already enjoy using.\n\nErrors deserve the same care as success responses. Return a stable JSON shape with a message and a machine-readable code, and let the HTTP status carry the category. Clients should never have to parse an HTML error page.\n\nVersioning is cheaper before launch than after. Prefix your routes, document the contract and treat breaking changes as a new version. Your future self will thank you when a mobile client is still on the old one.',
   },
   {
     _id: '4',
@@ -56,6 +65,9 @@ export const blogs = [
     viewsCount: 1742,
     likesCount: 98,
     featured: false,
+    tags: ['css', 'layout', 'frontend'],
+    content:
+      'Grid is two decisions: how many tracks you want and how content flows between them. Write grid-template-columns once, add a gap, and the browser handles the math that used to require clearfixes and magic numbers.\n\nResponsive grids are mostly media queries around that first decision. One column on a phone, two on a tablet, three on a laptop. The cards do not need to know; they just fill the tracks they are given.\n\nFlexbox is still the right tool for rows of buttons or a navbar. Reach for grid when you are placing things in two dimensions, and reach for flexbox when you are distributing things along one.',
   },
   {
     _id: '5',
@@ -70,6 +82,9 @@ export const blogs = [
     viewsCount: 3120,
     likesCount: 210,
     featured: false,
+    tags: ['career', 'interviews', 'learning'],
+    content:
+      'I finished the bootcamp with a certificate and no idea how to talk about my work. The first month was applications without replies. The thing that changed was not a new framework; it was learning to explain the projects I already had.\n\nThree projects beat ten half-finished ones. I picked the app I understood best, wrote down every decision and rewrote the README until a stranger could run it. Interviewers asked about that project in every single call.\n\nMock interviews were uncomfortable and useful. Recording myself answering the same question five times was the fastest feedback loop I found. The offer arrived six months in, and the rejections were part of the process, not a verdict on the work.',
   },
   {
     _id: '6',
@@ -84,5 +99,8 @@ export const blogs = [
     viewsCount: 1458,
     likesCount: 76,
     featured: false,
+    tags: ['javascript', 'patterns', 'frontend'],
+    content:
+      'Optional chaining is more than a shorter if statement. It makes missing data explicit at the exact point where it is read, instead of hiding a chain of guards three lines above.\n\nNullish coalescing fixes the classic bug where a valid zero or empty string gets replaced by a default. If you mean “only when null or undefined”, use ?? instead of ||.\n\nArray methods such as map, filter and toSorted keep transformations declarative. Chained calls read like a description of the data flow, and the original array stays untouched when you need it again.',
   },
 ];

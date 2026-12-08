@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
 import BlogListing from './pages/BlogListing';
+import BlogDetail from './pages/BlogDetail';
 
 export default function App() {
   return (
@@ -10,6 +11,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="blogs" element={<BlogListing />} />
+        <Route path="blogs/:slug" element={<BlogDetail />} />
       </Route>
     </Routes>
   );

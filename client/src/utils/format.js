@@ -4,6 +4,11 @@ export function formatDate(value) {
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+export function readingTime(content) {
+  const words = (content || '').trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
 export function initials(name) {
   if (!name) return '';
 
