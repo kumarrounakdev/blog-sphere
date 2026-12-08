@@ -58,7 +58,11 @@ export default function BlogDetail() {
         <p className="text-soft" style={{ fontSize: '1.08rem' }}>{blog.excerpt}</p>
 
         <div className="article-meta">
-          <span className="article-author">
+          <Link
+            to={`/authors/${blog.author._id}`}
+            className="article-author"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+          >
             <span
               className="avatar avatar-md"
               role="img"
@@ -88,7 +92,7 @@ export default function BlogDetail() {
                 <span className="flex gap-1"><IconEye /> {blog.viewsCount}</span>
               </span>
             </span>
-          </span>
+          </Link>
         </div>
 
         <img className="article-cover" src={blog.coverImage} alt="" />

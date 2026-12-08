@@ -4,6 +4,7 @@ import Layout from './components/layout/Layout';
 import Home from './pages/Home';
 import BlogListing from './pages/BlogListing';
 import BlogDetail from './pages/BlogDetail';
+import AuthorProfile from './pages/AuthorProfile';
 
 export default function App() {
   return (
@@ -12,6 +13,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="blogs" element={<BlogListing />} />
         <Route path="blogs/:slug" element={<BlogDetail />} />
+        <Route path="authors/:id" element={<AuthorProfile />} />
       </Route>
     </Routes>
   );

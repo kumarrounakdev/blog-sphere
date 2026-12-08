@@ -41,7 +41,9 @@ export default function BlogCard({ blog }) {
           >
             {initials(blog.author.name)}
           </span>
-          <span>{blog.author.name}</span>
+          <Link to={`/authors/${blog.author._id}`} style={{ color: 'inherit' }}>
+            {blog.author.name}
+          </Link>
           <span className="right" style={{ display: 'inline-flex', gap: 'var(--space-3)' }}>
             <span title={`${blog.viewsCount} views`}>
               <IconEye /> {blog.viewsCount}

@@ -1,5 +1,50 @@
 export const topics = ['JavaScript', 'React', 'Node.js', 'MongoDB', 'CSS', 'Career'];
 
+export const authors = [
+  {
+    _id: 'u1',
+    name: 'Rounak Kumar',
+    role: 'Full-stack developer',
+    joinedAt: '2025-08-14T00:00:00.000Z',
+    bio: 'Writes about React, rendering and the small decisions that keep front ends maintainable. Building BlogSphere as a capstone project.',
+  },
+  {
+    _id: 'u2',
+    name: 'Ananya Rao',
+    role: 'Backend developer',
+    joinedAt: '2025-09-02T00:00:00.000Z',
+    bio: 'Backend-focused developer who enjoys data modelling and turning messy collections into useful reports.',
+  },
+  {
+    _id: 'u3',
+    name: 'Vikram Shah',
+    role: 'Node.js engineer',
+    joinedAt: '2025-10-18T00:00:00.000Z',
+    bio: 'Node.js developer interested in API design, observability and boring architecture that survives contact with users.',
+  },
+  {
+    _id: 'u4',
+    name: 'Priya Nair',
+    role: 'Front-end engineer',
+    joinedAt: '2026-01-09T00:00:00.000Z',
+    bio: 'Front-end engineer with a soft spot for layout systems, typography and CSS that does not fight back.',
+  },
+  {
+    _id: 'u5',
+    name: 'Arjun Mehta',
+    role: 'Writer and mentor',
+    joinedAt: '2025-11-21T00:00:00.000Z',
+    bio: 'Career changer and mentor. Writes about the job hunt, interviews and learning in public.',
+  },
+  {
+    _id: 'u6',
+    name: 'Sneha Iyer',
+    role: 'JavaScript developer',
+    joinedAt: '2026-02-03T00:00:00.000Z',
+    bio: 'JavaScript enthusiast exploring language features, functional patterns and readable code.',
+  },
+];
+
 export const blogs = [
   {
     _id: '1',
@@ -9,7 +54,7 @@ export const blogs = [
       'State updates feel magic until they do not. Here is the mental model that finally made re-renders predictable for me.',
     coverImage: '/covers/react.svg',
     category: { name: 'React', slug: 'react' },
-    author: { name: 'Rounak Kumar' },
+    author: { _id: 'u1', name: 'Rounak Kumar' },
     publishedAt: '2026-12-05T09:30:00.000Z',
     viewsCount: 1284,
     likesCount: 87,
@@ -26,7 +71,7 @@ export const blogs = [
       'Match, group, look up and project: the four stages that cover most real reporting queries, explained with examples.',
     coverImage: '/covers/mongodb.svg',
     category: { name: 'MongoDB', slug: 'mongodb' },
-    author: { name: 'Ananya Rao' },
+    author: { _id: 'u2', name: 'Ananya Rao' },
     publishedAt: '2026-12-03T06:15:00.000Z',
     viewsCount: 964,
     likesCount: 54,
@@ -43,7 +88,7 @@ export const blogs = [
       'Versioning, consistent error shapes and boring endpoint names. Small decisions that save you from a painful rewrite.',
     coverImage: '/covers/nodejs.svg',
     category: { name: 'Node.js', slug: 'nodejs' },
-    author: { name: 'Vikram Shah' },
+    author: { _id: 'u3', name: 'Vikram Shah' },
     publishedAt: '2026-11-30T11:45:00.000Z',
     viewsCount: 2103,
     likesCount: 131,
@@ -60,7 +105,7 @@ export const blogs = [
       'Stop fighting float and flexbox for page layouts. A few grid properties handle the whole job.',
     coverImage: '/covers/css.svg',
     category: { name: 'CSS', slug: 'css' },
-    author: { name: 'Priya Nair' },
+    author: { _id: 'u4', name: 'Priya Nair' },
     publishedAt: '2026-11-27T08:20:00.000Z',
     viewsCount: 1742,
     likesCount: 98,
@@ -77,7 +122,7 @@ export const blogs = [
       'Portfolio projects, mock interviews and a lot of rejections. An honest account of the six-month job hunt.',
     coverImage: '/covers/career.svg',
     category: { name: 'Career', slug: 'career' },
-    author: { name: 'Arjun Mehta' },
+    author: { _id: 'u5', name: 'Arjun Mehta' },
     publishedAt: '2026-11-24T14:05:00.000Z',
     viewsCount: 3120,
     likesCount: 210,
@@ -94,13 +139,13 @@ export const blogs = [
       'Optional chaining, nullish coalescing, immutable array methods and modules: the patterns that keep code readable.',
     coverImage: '/covers/javascript.svg',
     category: { name: 'JavaScript', slug: 'javascript' },
-    author: { name: 'Sneha Iyer' },
+    author: { _id: 'u6', name: 'Sneha Iyer' },
     publishedAt: '2026-11-21T10:00:00.000Z',
     viewsCount: 1458,
     likesCount: 76,
     featured: false,
     tags: ['javascript', 'patterns', 'frontend'],
     content:
-      'Optional chaining is more than a shorter if statement. It makes missing data explicit at the exact point where it is read, instead of hiding a chain of guards three lines above.\n\nNullish coalescing fixes the classic bug where a valid zero or empty string gets replaced by a default. If you mean “only when null or undefined”, use ?? instead of ||.\n\nArray methods such as map, filter and toSorted keep transformations declarative. Chained calls read like a description of the data flow, and the original array stays untouched when you need it again.',
+      'Optional chaining is more than a shorter if statement. It makes missing data explicit at the exact point where it is read, instead of hiding a chain of guards three lines above.\n\nNullish coalescing fixes the classic bug where a valid zero or empty string gets replaced by a default. If you mean â€œonly when null or undefinedâ€, use ?? instead of ||.\n\nArray methods such as map, filter and toSorted keep transformations declarative. Chained calls read like a description of the data flow, and the original array stays untouched when you need it again.',
   },
 ];
