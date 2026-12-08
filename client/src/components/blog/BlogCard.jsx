@@ -1,21 +1,22 @@
+import { Link } from 'react-router-dom';
 import { formatDate, initials } from '../../utils/format';
 import { IconEye, IconHeart } from '../common/Icons';
 
 export default function BlogCard({ blog }) {
   return (
     <article className="blog-card">
-      <a href={`/blogs/${blog.slug}`} className="blog-card-cover" aria-label={blog.title}>
+      <Link to={`/blogs/${blog.slug}`} className="blog-card-cover" aria-label={blog.title}>
         <img src={blog.coverImage} alt="" loading="lazy" />
-      </a>
+      </Link>
 
       <div className="blog-card-body">
         <div className="blog-card-meta">
-          <a href="#topics" className="chip">{blog.category.name}</a>
+          <Link to="/blogs" className="chip">{blog.category.name}</Link>
           <span className="right muted">{formatDate(blog.publishedAt)}</span>
         </div>
 
         <h3 className="blog-card-title">
-          <a href={`/blogs/${blog.slug}`}>{blog.title}</a>
+          <Link to={`/blogs/${blog.slug}`}>{blog.title}</Link>
         </h3>
 
         <p className="blog-card-excerpt">{blog.excerpt}</p>

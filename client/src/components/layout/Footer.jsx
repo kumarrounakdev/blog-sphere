@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { topics } from '../../data/blogs';
 
 export default function Footer() {
@@ -18,29 +19,29 @@ export default function Footer() {
 
           <div>
             <h4>Explore</h4>
-            <a href="#latest">All blogs</a>
-            <a href="#topics">Most viewed</a>
-            <a href="/about">About the project</a>
-            <a href="/contact">Contact us</a>
+            <Link to="/blogs">All blogs</Link>
+            <Link to="/blogs">Most viewed</Link>
+            <Link to="/about">About the project</Link>
+            <Link to="/contact">Contact us</Link>
           </div>
 
           <div>
             <h4>Popular topics</h4>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {topics.map((topic) => (
-                <a
+                <Link
                   key={topic}
-                  href="#topics"
+                  to="/blogs"
                   className="chip"
                   style={{ fontSize: '0.75rem', padding: '2px 9px' }}
                 >
                   #{topic}
-                </a>
+                </Link>
               ))}
             </div>
             <div style={{ marginTop: 12 }}>
-              <a href="/dashboard">Author dashboard</a>
-              <a href="/bookmarks">Your bookmarks</a>
+              <Link to="/dashboard">Author dashboard</Link>
+              <Link to="/bookmarks">Your bookmarks</Link>
             </div>
           </div>
         </div>
