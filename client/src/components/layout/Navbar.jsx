@@ -1,11 +1,16 @@
 import { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 
 const links = [
-  { label: 'Home', href: '#top', active: true },
-  { label: 'Blogs', href: '#latest' },
-  { label: 'Topics', href: '#topics' },
-  { label: 'About', href: '/about' },
+  { label: 'Home', to: '/', end: true },
+  { label: 'Blogs', to: '/blogs' },
+  { label: 'About', to: '/about' },
+  { label: 'Contact', to: '/contact' },
 ];
+
+function linkClass({ isActive }) {
+  return `nav-link ${isActive ? 'active' : ''}`;
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -17,29 +22,29 @@ export default function Navbar() {
   return (
     <header className="navbar" id="top">
       <div className="container navbar-inner">
-        <a href="/" className="brand" onClick={close}>
+        <Link to="/" className="brand" onClick={close}>
           <span className="brand-mark" aria-hidden="true">B</span>
           BlogSphere
-        </a>
+        </Link>
 
         <nav className={`nav-links ${open ? 'open' : ''}`} aria-label="Main navigation">
           {links.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className={`nav-link ${link.active ? 'active' : ''}`}
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.end}
+              className={linkClass}
               onClick={close}
             >
               {link.label}
-            </a>
+            </NavLink>
           ))}
-          <a href="/contact" className="nav-link" onClick={close}>Contact</a>
         </nav>
 
         <div className="nav-actions">
           <div className="nav-user">
-            <a href="/login" className="btn btn-sm btn-ghost">Log in</a>
-            <a href="/register" className="btn btn-sm btn-primary">Sign up</a>
+            <Link to="/login" className="btn btn-sm btn-ghost">Log in</Link>
+            <Link to="/register" className="btn btn-sm btn-primary">Sign up</Link>
           </div>
           <button
             type="button"
