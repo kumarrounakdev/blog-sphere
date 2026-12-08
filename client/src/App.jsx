@@ -5,6 +5,8 @@ import Home from './pages/Home';
 import BlogListing from './pages/BlogListing';
 import BlogDetail from './pages/BlogDetail';
 import AuthorProfile from './pages/AuthorProfile';
+import About from './pages/About';
+import Contact from './pages/Contact';
 
 export default function App() {
   return (
@@ -14,6 +16,8 @@ export default function App() {
         <Route path="blogs" element={<BlogListing />} />
         <Route path="blogs/:slug" element={<BlogDetail />} />
         <Route path="authors/:id" element={<AuthorProfile />} />
+        <Route path="about" element={<About />} />
+        <Route path="contact" element={<Contact />} />
       </Route>
     </Routes>
   );
