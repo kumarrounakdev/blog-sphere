@@ -1,5 +1,29 @@
 const express = require('express');
+const cors = require('cors');
+
+// Browsers send the exact scheme, host and port, so compare full origins.
+function allowedOrigins() {
+  return (process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
+const origins = allowedOrigins();
 
 const app = express();
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Requests without an Origin header (curl, Postman, uptime probes) pass.
+      if (!origin || origins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error(`CORS: origin ${origin} is not allowed`));
+    },
+  })
+);
 
 module.exports = app;
