@@ -24,7 +24,9 @@ app.use(
         return callback(null, true);
       }
 
-      return callback(new Error(`CORS: origin ${origin} is not allowed`));
+      const error = new Error(`CORS: origin ${origin} is not allowed`);
+      error.statusCode = 403;
+      return callback(error);
     },
   })
 );
