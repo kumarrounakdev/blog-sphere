@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
+const healthRoutes = require('./routes/healthRoutes');
 
 // Browsers send the exact scheme, host and port, so compare full origins.
 function allowedOrigins() {
@@ -29,5 +30,9 @@ app.use(
 
 app.use(express.json({ limit: '1mb' }));
 app.use(morgan('dev'));
+
+// Serve the probe at both the root and the versioned API path.
+app.use('/health', healthRoutes);
+app.use('/api/v1/health', healthRoutes);
 
 module.exports = app;
