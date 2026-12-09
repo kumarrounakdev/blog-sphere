@@ -1,0 +1,21 @@
+{
+  "name": "blogsphere-server",
+  "version": "1.0.0",
+  "description": "BlogSphere REST API - Express and MongoDB backend for the MERN capstone",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "keywords": [
+    "mern",
+    "express",
+    "mongodb",
+    "blog",
+    "capstone"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
