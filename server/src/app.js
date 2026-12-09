@@ -27,6 +27,7 @@ app.use(
   })
 );
 
+app.use(express.json({ limit: '1mb' }));
 app.use(morgan('dev'));
 
 module.exports = app;
