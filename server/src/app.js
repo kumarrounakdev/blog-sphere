@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const healthRoutes = require('./routes/healthRoutes');
-const { notFound } = require('./middleware/errorHandler');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Browsers send the exact scheme, host and port, so compare full origins.
 function allowedOrigins() {
@@ -37,5 +37,6 @@ app.use('/health', healthRoutes);
 app.use('/api/v1/health', healthRoutes);
 
 app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
