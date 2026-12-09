@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const morgan = require('morgan');
 
 // Browsers send the exact scheme, host and port, so compare full origins.
 function allowedOrigins() {
@@ -25,5 +26,7 @@ app.use(
     },
   })
 );
+
+app.use(morgan('dev'));
 
 module.exports = app;
