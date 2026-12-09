@@ -17,5 +17,9 @@
   "license": "MIT",
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "mongoose": "^8.24.13"
   }
 }
