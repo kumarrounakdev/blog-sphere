@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const healthRoutes = require('./routes/healthRoutes');
+const authRoutes = require('./routes/authRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Browsers send the exact scheme, host and port, so compare full origins.
@@ -37,6 +38,8 @@ app.use(morgan('dev'));
 // Serve the probe at both the root and the versioned API path.
 app.use('/health', healthRoutes);
 app.use('/api/v1/health', healthRoutes);
+
+app.use('/api/v1/auth', authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

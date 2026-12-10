@@ -66,4 +66,26 @@ async function login(req, res, next) {
   }
 }
 
-module.exports = { register, login };
+async function getMe(req, res) {
+  return res.status(200).json({
+    success: true,
+    message: 'Current user fetched',
+    data: req.user.toSafeJSON(),
+  });
+}
+
+async function logout(req, res, next) {
+  try {
+    await User.findByIdAndUpdate(req.user._id, { $inc: { tokenVersion: 1 } });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Logged out successfully',
+      data: { loggedOut: true },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { register, login, getMe, logout };
