@@ -64,4 +64,20 @@ userSchema.methods.comparePassword = function (candidate) {
   return bcrypt.compare(candidate, this.password);
 };
 
+// Serialise only the fields a client is allowed to see.
+userSchema.methods.toSafeJSON = function () {
+  return {
+    _id: this._id,
+    name: this.name,
+    email: this.email,
+    role: this.role,
+    avatar: this.avatar,
+    bio: this.bio,
+    socialLinks: this.socialLinks,
+    isSuspended: this.isSuspended,
+    createdAt: this.createdAt,
+    updatedAt: this.updatedAt,
+  };
+};
+
 module.exports = mongoose.model('User', userSchema);
