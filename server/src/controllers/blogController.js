@@ -345,6 +345,50 @@ async function deleteBlog(req, res, next) {
   }
 }
 
+async function publishBlog(req, res, next) {
+  try {
+    const blog = await loadManageableBlog(req.params.id, req.user);
+
+    if (blog.status === 'published') {
+      return res.status(400).json({ success: false, message: 'Blog is already published' });
+    }
+
+    blog.status = 'published';
+    blog.publishedAt = new Date();
+    await blog.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Blog published successfully',
+      data: blog,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function unpublishBlog(req, res, next) {
+  try {
+    const blog = await loadManageableBlog(req.params.id, req.user);
+
+    if (blog.status === 'draft') {
+      return res.status(400).json({ success: false, message: 'Blog is already a draft' });
+    }
+
+    blog.status = 'draft';
+    blog.publishedAt = null;
+    await blog.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Blog moved to drafts',
+      data: blog,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getBlogs,
   getFeaturedBlogs,
@@ -355,4 +399,6 @@ module.exports = {
   createBlog,
   updateBlog,
   deleteBlog,
+  publishBlog,
+  unpublishBlog,
 };
