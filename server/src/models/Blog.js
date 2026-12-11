@@ -71,4 +71,26 @@ const blogSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Tags are stored lowercase, trimmed, without blanks or duplicates.
+blogSchema.pre('validate', function normaliseTags() {
+  if (!Array.isArray(this.tags)) {
+    return;
+  }
+
+  const cleaned = [];
+
+  for (const raw of this.tags) {
+    const tag = String(raw).trim().toLowerCase();
+
+    if (tag && !cleaned.includes(tag)) {
+      cleaned.push(tag);
+    }
+  }
+
+  this.tags = cleaned;
+});
+
+// Powers plain-text search across the readable parts of an article.
+blogSchema.index({ title: 'text', excerpt: 'text', content: 'text' });
+
 module.exports = mongoose.model('Blog', blogSchema);
