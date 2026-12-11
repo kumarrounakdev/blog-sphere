@@ -1,0 +1,85 @@
+const mongoose = require('mongoose');
+const Blog = require('../models/Blog');
+const Category = require('../models/Category');
+const escapeRegex = require('../utils/escapeRegex');
+
+// The fields every blog list needs.
+const POPULATE = [
+  { path: 'author', select: 'name avatar bio' },
+  { path: 'category', select: 'name slug' },
+];
+
+const SORT_OPTIONS = {
+  newest: { publishedAt: -1, createdAt: -1 },
+  oldest: { publishedAt: 1, createdAt: 1 },
+  mostViewed: { viewsCount: -1 },
+  mostLiked: { likesCount: -1 },
+};
+
+async function getBlogs(req, res, next) {
+  try {
+    const { search = '', category = '', tag = '', sort = 'newest' } = req.query;
+    const page = Math.max(Number.parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 6, 1), 50);
+
+    const filter = { status: 'published' };
+
+    if (search.trim()) {
+      const pattern = new RegExp(escapeRegex(search.trim()), 'i');
+      filter.$or = [
+        { title: pattern },
+        { excerpt: pattern },
+        { content: pattern },
+        { tags: pattern },
+      ];
+    }
+
+    if (category.trim()) {
+      if (mongoose.Types.ObjectId.isValid(category)) {
+        filter.category = category;
+      } else {
+        const match = await Category.findOne({ slug: category.toLowerCase() });
+
+        if (!match) {
+          return res.status(200).json({
+            success: true,
+            message: 'Blogs fetched successfully',
+            data: [],
+            meta: { total: 0, page, limit, totalPages: 0 },
+          });
+        }
+
+        filter.category = match._id;
+      }
+    }
+
+    if (tag.trim()) {
+      filter.tags = tag.trim().toLowerCase();
+    }
+
+    const [blogs, total] = await Promise.all([
+      Blog.find(filter)
+        .populate(POPULATE)
+        .sort(SORT_OPTIONS[sort] || SORT_OPTIONS.newest)
+        .skip((page - 1) * limit)
+        .limit(limit),
+      Blog.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Blogs fetched successfully',
+      data: blogs,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit) || 0,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { getBlogs };
