@@ -247,6 +247,104 @@ async function createBlog(req, res, next) {
   }
 }
 
+function isOwner(blog, user) {
+  const authorId = blog.author?._id ? blog.author._id.toString() : String(blog.author || '');
+  return authorId === String(user._id);
+}
+
+// The author owns the post; admins can manage any post.
+function canManageBlog(blog, user) {
+  return isOwner(blog, user) || user.role === 'admin';
+}
+
+// Load one blog and fail with 400, 404 or 403 before any write happens.
+async function loadManageableBlog(id, user) {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    const error = new Error('Invalid blog id');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const blog = await Blog.findById(id);
+
+  if (!blog) {
+    const error = new Error('Blog not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (!canManageBlog(blog, user)) {
+    const error = new Error('You can only change your own articles');
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return blog;
+}
+
+async function updateBlog(req, res, next) {
+  try {
+    const blog = await loadManageableBlog(req.params.id, req.user);
+    const { title, excerpt, content, category, categoryName, tags, coverImage, status } = req.body;
+
+    if (categoryName) {
+      blog.category = (await resolveCategory({ categoryName }))._id;
+    } else if (category !== undefined) {
+      blog.category = (await resolveCategory({ category }))._id;
+    }
+
+    if (title !== undefined && title !== blog.title) {
+      blog.title = title;
+      blog.slug = await buildUniqueSlug(Blog, title, blog._id);
+    }
+
+    if (excerpt !== undefined) {
+      blog.excerpt = excerpt;
+    }
+
+    if (content !== undefined) {
+      blog.content = content;
+    }
+
+    if (coverImage !== undefined) {
+      blog.coverImage = coverImage;
+    }
+
+    if (tags !== undefined) {
+      blog.tags = Array.isArray(tags) ? tags : [];
+    }
+
+    if (status !== undefined && status !== blog.status) {
+      blog.status = status === 'published' ? 'published' : 'draft';
+      blog.publishedAt = blog.status === 'published' ? blog.publishedAt || new Date() : null;
+    }
+
+    await blog.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Blog updated successfully',
+      data: await blog.populate(POPULATE),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function deleteBlog(req, res, next) {
+  try {
+    const blog = await loadManageableBlog(req.params.id, req.user);
+    await blog.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Blog deleted successfully',
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getBlogs,
   getFeaturedBlogs,
@@ -255,4 +353,6 @@ module.exports = {
   getBlogBySlug,
   getBlogById,
   createBlog,
+  updateBlog,
+  deleteBlog,
 };
