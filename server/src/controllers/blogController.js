@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Blog = require('../models/Blog');
 const Category = require('../models/Category');
+const { buildUniqueSlug } = require('../utils/slugify');
 const escapeRegex = require('../utils/escapeRegex');
 
 // The fields every blog list needs.
@@ -178,6 +179,74 @@ async function getBlogById(req, res, next) {
   }
 }
 
+// Accept either an ObjectId or a typed name and always return a category.
+async function resolveCategory({ category, categoryName }) {
+  if (categoryName) {
+    const resolved = await Category.findOrCreate(categoryName);
+
+    if (!resolved) {
+      const error = new Error('Category name cannot be empty');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    return resolved;
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(category)) {
+    const error = new Error('Invalid category id');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const resolved = await Category.findById(category);
+
+  if (!resolved) {
+    const error = new Error('Category not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return resolved;
+}
+
+async function createBlog(req, res, next) {
+  try {
+    const { title, excerpt, content, category, categoryName, tags, coverImage, status } = req.body;
+
+    if (!title || !excerpt || !content || (!category && !categoryName)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Title, excerpt, content and a category are required',
+      });
+    }
+
+    const resolvedCategory = await resolveCategory({ category, categoryName });
+    const finalStatus = status === 'published' ? 'published' : 'draft';
+
+    const blog = await Blog.create({
+      title,
+      slug: await buildUniqueSlug(Blog, title),
+      excerpt,
+      content,
+      coverImage: coverImage || undefined,
+      author: req.user._id,
+      category: resolvedCategory._id,
+      tags: Array.isArray(tags) ? tags : [],
+      status: finalStatus,
+      publishedAt: finalStatus === 'published' ? new Date() : null,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: finalStatus === 'published' ? 'Blog published successfully' : 'Blog saved as draft',
+      data: await blog.populate(POPULATE),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getBlogs,
   getFeaturedBlogs,
@@ -185,4 +254,5 @@ module.exports = {
   getRecentBlogs,
   getBlogBySlug,
   getBlogById,
+  createBlog,
 };
