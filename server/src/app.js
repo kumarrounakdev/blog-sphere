@@ -4,6 +4,7 @@ const morgan = require('morgan');
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
+const tagRoutes = require('./routes/tagRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Browsers send the exact scheme, host and port, so compare full origins.
@@ -42,6 +43,7 @@ app.use('/api/v1/health', healthRoutes);
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/categories', categoryRoutes);
+app.use('/api/v1/tags', tagRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
