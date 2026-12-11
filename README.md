@@ -5,97 +5,112 @@ articles. Built with MongoDB, Express, React and Node.js.
 
 ## Status
 
-**Milestone 4 — accounts and JWT authentication**
+**Milestone 5 — blog content API**
 
-The API now has a `User` model and a complete register / login / me / logout
-flow backed by JSON Web Tokens. Passwords are hashed with bcrypt before they
-are stored, and protected routes receive the authenticated user on `req.user`.
-Role-based authorisation and the remaining content models build on this in the
-next milestones.
-
+The API now stores the full publishing domain: categories, tags and blog posts
+with drafts and publishing. Authors can create, edit, publish, unpublish and
+delete their own articles and read their dashboard totals. Readers get search,
+filters, sorting, pagination, curated feeds, related posts and view counting.
 The client still renders its public pages from the local dummy data set; wiring
 it to the API comes later.
 
-### Authentication API
+### Blog API
 
 Base URL: `http://localhost:5000/api/v1`
 
 | Method | Endpoint | Access | What it does |
 |---|---|---|---|
-| `POST` | `/auth/register` | Public | Create an account and return a safe user plus a token |
-| `POST` | `/auth/login` | Public | Verify credentials and return a safe user plus a token |
-| `GET` | `/auth/me` | Bearer token | Return the authenticated user's profile |
-| `POST` | `/auth/logout` | Bearer token | Invalidate every token issued before the call |
+| `GET` | `/blogs` | Public | Published blogs with search, filters, sorting and pagination |
+| `GET` | `/blogs/featured` | Public | Featured published blogs |
+| `GET` | `/blogs/trending` | Public | Most viewed published blogs |
+| `GET` | `/blogs/recent` | Public | Newest published blogs |
+| `GET` | `/blogs/slug/:slug` | Public | One published blog by slug |
+| `GET` | `/blogs/:id` | Public | One published blog by id |
+| `GET` | `/blogs/:id/related` | Public | Up to three published blogs in the same category |
+| `POST` | `/blogs/:id/view` | Public | Increment the view counter |
+| `GET` | `/blogs/my/all` | Bearer token | Every blog owned by the caller |
+| `GET` | `/blogs/my/drafts` | Bearer token | The caller's drafts |
+| `GET` | `/blogs/my/stats` | Bearer token | Dashboard totals for the caller |
+| `POST` | `/blogs` | Bearer token | Create a draft or published article |
+| `PUT` | `/blogs/:id` | Owner or admin | Update an article |
+| `DELETE` | `/blogs/:id` | Owner or admin | Delete an article |
+| `PATCH` | `/blogs/:id/publish` | Owner or admin | Move a draft to published |
+| `PATCH` | `/blogs/:id/unpublish` | Owner or admin | Move a published article back to draft |
 
-Register with `name`, `email`, `password` and an optional `role` of `reader` or
-`author`:
+Query parameters for `GET /blogs`:
 
-```bash
-curl -X POST http://localhost:5000/api/v1/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Test Reader","email":"reader@example.com","password":"Password123","role":"reader"}'
-```
+| Parameter | Values | Default |
+|---|---|---|
+| `search` | Any text, matched against title, excerpt, content and tags | empty |
+| `category` | Category slug or ObjectId | empty |
+| `tag` | A single tag | empty |
+| `sort` | `newest`, `oldest`, `mostViewed`, `mostLiked` | `newest` |
+| `page` | 1 and up | `1` |
+| `limit` | 1 to 50 | `6` |
+
+The list response adds pagination metadata:
 
 ```json
 {
   "success": true,
-  "message": "Account created successfully",
-  "data": {
-    "user": {
-      "_id": "…",
-      "name": "Test Reader",
-      "email": "reader@example.com",
-      "role": "reader",
-      "avatar": "",
-      "bio": "",
-      "socialLinks": { "github": "", "twitter": "", "linkedin": "" },
-      "isSuspended": false,
-      "createdAt": "…",
-      "updatedAt": "…"
-    },
-    "token": "eyJhbGciOi…"
-  }
+  "message": "Blogs fetched successfully",
+  "data": [],
+  "meta": { "total": 42, "page": 1, "limit": 6, "totalPages": 7 }
 }
 ```
 
-Send the token on protected requests:
+Create an article with an existing category id or a typed name:
 
 ```bash
-curl http://localhost:5000/api/v1/auth/me \
-  -H "Authorization: Bearer <token>"
+curl -X POST http://localhost:5000/api/v1/blogs \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"title":"Learning Mongoose","excerpt":"A short tour","content":"Long form body","categoryName":"MongoDB","tags":["MongoDB"," Node ","mongodb"],"status":"published"}'
 ```
 
-### Authentication behaviour
+### Category API
 
-- **Password storage** — a Mongoose pre-save hook bcrypt-hashes the password
-  (cost 10) only when it changed. The hash uses `select: false`, so ordinary
-  queries never load it.
-- **Safe output** — every response uses `toSafeJSON()`. The hash, reset fields
-  and token version are never serialised.
-- **Tokens** — `jsonwebtoken` signs the user id, role and token version with
-  `JWT_SECRET`, valid for `JWT_EXPIRE` (default `7d`).
-- **Protected routes** — `protect` requires `Authorization: Bearer <token>`,
-  verifies it, loads the user, refuses suspended accounts and compares the
-  token version before exposing `req.user`.
-- **Logout** — increments `tokenVersion`; tokens issued earlier then fail the
-  version check even if they have not expired.
-- **Roles** — `reader`, `author` and `admin`. Signup accepts only `reader` or
-  `author`, so admin can never be self-assigned.
-- **Account safety** — duplicate emails are rejected, and a wrong email or
-  wrong password both return the same `401` message.
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `GET` | `/categories` | Public | Categories with their published blog counts |
+| `GET` | `/categories/:slug` | Public | One category by slug |
+| `POST` | `/categories` | Admin | Create a category |
+| `PUT` | `/categories/:id` | Admin | Rename or describe a category |
+| `DELETE` | `/categories/:id` | Admin | Delete an unused category |
 
-### Environment additions
+### Tag API
 
-| Variable | Purpose |
-|---|---|
-| `JWT_SECRET` | Signs and verifies access tokens. Use a long random value. |
-| `JWT_EXPIRE` | Token lifetime such as `7d`, `12h` or `30m`. |
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `GET` | `/tags` | Public | Every tag used by a published blog, sorted |
+| `GET` | `/tags/popular?limit=15` | Public | Tags ranked by published usage |
 
-Generate a secret with:
+### Publishing rules
 
-```bash
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-```
+- **Drafts and published** — new blogs default to `draft`. Only `published`
+  articles appear in public lists and single reads.
+- **Category** — a write accepts `category` (ObjectId) or `categoryName`. A new
+  name is created through `Category.findOrCreate`, which matches existing
+  topics case-insensitively.
+- **Slugs** — generated from the title with `buildUniqueSlug`; renaming a blog
+  regenerates its slug and keeps it unique.
+- **Tags** — trimmed, lowercased and de-duplicated by a pre-validate hook.
+- **Ownership** — updates, deletes, publish and unpublish require the author or
+  an admin; anyone else gets `403`.
+- **Views** — `POST /blogs/:id/view` increments `viewsCount` atomically and
+  only for a published article.
+- **Errors** — controllers call `next(error)`; the central handler turns
+  validation, cast and duplicate-key errors into one JSON shape.
+
+## Milestone 4 recap — accounts and JWT authentication
+
+- `User` model with bcrypt-hashed passwords and safe serialisation
+- `POST /auth/register`, `POST /auth/login`, `GET /auth/me`,
+  `POST /auth/logout`
+- JWT access tokens carrying the user id, role and token version
+- `protect` middleware for bearer-token routes, including suspension and
+  stale-token checks
+- Logout increments `tokenVersion`, invalidating earlier tokens
 
 ## Milestone 3 recap — Express server and MongoDB
 
@@ -103,17 +118,13 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
   and `morgan` request logs
 - Mongoose connection with `strictQuery` and a
   `MongoDB Connected: <host>/<database>` log
-- Health probes at `/health` and `/api/v1/health` returning status, uptime,
-  database state and a timestamp
-- JSON 404 for unknown routes and a central error handler for Mongoose
-  validation, cast and duplicate-key errors
+- Health probes at `/health` and `/api/v1/health`
+- JSON 404 for unknown routes and a central error handler
 - HTTP server boots only after MongoDB connects; `SIGINT`/`SIGTERM` close both
-  the server and the database connection
 
 ## Milestone 2 recap — public pages
 
-All public pages share one layout and every navigation is client-side: the URL
-changes without a full page reload.
+All public pages share one layout and every navigation is client-side.
 
 | Route | Page | What it shows |
 |---|---|---|
@@ -159,17 +170,28 @@ blogsphere/
         ├── config/
         │   └── db.js          # Mongoose connection helper
         ├── controllers/
-        │   └── authController.js # register, login, me, logout
+        │   ├── authController.js    # register, login, me, logout
+        │   ├── blogController.js    # blog reads, writes and feeds
+        │   ├── categoryController.js# category reads and admin writes
+        │   └── tagController.js     # tag listing and popularity
         ├── middleware/
-        │   ├── authMiddleware.js # bearer-token protection
-        │   └── errorHandler.js   # JSON 404 and error handler
+        │   ├── authMiddleware.js    # bearer-token protection
+        │   ├── errorHandler.js      # JSON 404 and error handler
+        │   └── roleMiddleware.js    # role-based access checks
         ├── models/
+        │   ├── Blog.js        # article schema, tags and text index
+        │   ├── Category.js    # topic schema and findOrCreate
         │   └── User.js        # schema, hashing and safe output
         ├── routes/
         │   ├── authRoutes.js  # /api/v1/auth
-        │   └── healthRoutes.js# GET /health probe
+        │   ├── blogRoutes.js  # /api/v1/blogs
+        │   ├── categoryRoutes.js # /api/v1/categories
+        │   ├── healthRoutes.js# GET /health probe
+        │   └── tagRoutes.js   # /api/v1/tags
         └── utils/
-            └── generateToken.js # JWT signing helper
+            ├── escapeRegex.js # safe RegExp input
+            ├── generateToken.js # JWT signing helper
+            └── slugify.js     # slug generation
 ```
 
 ## Run the API
@@ -189,6 +211,12 @@ MONGO_URI=mongodb://127.0.0.1:27017/blogsphere
 JWT_SECRET=replace_with_a_long_random_string
 JWT_EXPIRE=7d
 CLIENT_URL=http://localhost:5173,http://localhost:4173
+```
+
+Generate a secret with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 Install and start:
