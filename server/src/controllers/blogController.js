@@ -82,4 +82,60 @@ async function getBlogs(req, res, next) {
   }
 }
 
-module.exports = { getBlogs };
+async function getFeaturedBlogs(req, res, next) {
+  try {
+    const blogs = await Blog.find({ status: 'published', isFeatured: true })
+      .populate(POPULATE)
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(6);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Featured blogs fetched successfully',
+      data: blogs,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getTrendingBlogs(req, res, next) {
+  try {
+    const blogs = await Blog.find({ status: 'published' })
+      .populate(POPULATE)
+      .sort({ viewsCount: -1, likesCount: -1 })
+      .limit(5);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Trending blogs fetched successfully',
+      data: blogs,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getRecentBlogs(req, res, next) {
+  try {
+    const blogs = await Blog.find({ status: 'published' })
+      .populate(POPULATE)
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(6);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Recent blogs fetched successfully',
+      data: blogs,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = {
+  getBlogs,
+  getFeaturedBlogs,
+  getTrendingBlogs,
+  getRecentBlogs,
+};
