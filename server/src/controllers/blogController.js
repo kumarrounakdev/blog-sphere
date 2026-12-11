@@ -179,6 +179,67 @@ async function getBlogById(req, res, next) {
   }
 }
 
+async function getRelatedBlogs(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid blog id' });
+    }
+
+    const blog = await Blog.findOne({ _id: id, status: 'published' }).select('category');
+
+    if (!blog) {
+      return res.status(404).json({ success: false, message: 'Blog not found' });
+    }
+
+    const related = await Blog.find({
+      _id: { $ne: blog._id },
+      category: blog.category,
+      status: 'published',
+    })
+      .populate(POPULATE)
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(3);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Related blogs fetched successfully',
+      data: related,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function incrementView(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid blog id' });
+    }
+
+    const blog = await Blog.findOneAndUpdate(
+      { _id: id, status: 'published' },
+      { $inc: { viewsCount: 1 } },
+      { new: true, select: 'viewsCount' }
+    );
+
+    if (!blog) {
+      return res.status(404).json({ success: false, message: 'Blog not found' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'View counted',
+      data: { viewsCount: blog.viewsCount },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 // Accept either an ObjectId or a typed name and always return a category.
 async function resolveCategory({ category, categoryName }) {
   if (categoryName) {
@@ -241,6 +302,69 @@ async function createBlog(req, res, next) {
       success: true,
       message: finalStatus === 'published' ? 'Blog published successfully' : 'Blog saved as draft',
       data: await blog.populate(POPULATE),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getMyBlogs(req, res, next) {
+  try {
+    const blogs = await Blog.find({ author: req.user._id })
+      .populate(POPULATE)
+      .sort({ updatedAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Your blogs fetched successfully',
+      data: blogs,
+      meta: { total: blogs.length },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getMyDrafts(req, res, next) {
+  try {
+    const blogs = await Blog.find({ author: req.user._id, status: 'draft' })
+      .populate(POPULATE)
+      .sort({ updatedAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Your drafts fetched successfully',
+      data: blogs,
+      meta: { total: blogs.length },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getMyStats(req, res, next) {
+  try {
+    const stats = await Blog.aggregate([
+      { $match: { author: new mongoose.Types.ObjectId(req.user._id) } },
+      {
+        $group: {
+          _id: null,
+          totalBlogs: { $sum: 1 },
+          drafts: { $sum: { $cond: [{ $eq: ['$status', 'draft'] }, 1, 0] } },
+          published: { $sum: { $cond: [{ $eq: ['$status', 'published'] }, 1, 0] } },
+          views: { $sum: '$viewsCount' },
+          likes: { $sum: '$likesCount' },
+        },
+      },
+      { $project: { _id: 0 } },
+    ]);
+
+    const data = stats[0] || { totalBlogs: 0, drafts: 0, published: 0, views: 0, likes: 0 };
+
+    return res.status(200).json({
+      success: true,
+      message: 'Your stats fetched successfully',
+      data,
     });
   } catch (error) {
     return next(error);
@@ -396,7 +520,12 @@ module.exports = {
   getRecentBlogs,
   getBlogBySlug,
   getBlogById,
+  getRelatedBlogs,
+  incrementView,
   createBlog,
+  getMyBlogs,
+  getMyDrafts,
+  getMyStats,
   updateBlog,
   deleteBlog,
   publishBlog,
