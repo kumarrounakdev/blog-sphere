@@ -5,14 +5,15 @@ articles. Built with MongoDB, Express, React and Node.js.
 
 ## Status
 
-**Milestone 5 — blog content API**
+**Milestone 6 — engagement API**
 
-The API now stores the full publishing domain: categories, tags and blog posts
-with drafts and publishing. Authors can create, edit, publish, unpublish and
-delete their own articles and read their dashboard totals. Readers get search,
-filters, sorting, pagination, curated feeds, related posts and view counting.
-The client still renders its public pages from the local dummy data set; wiring
-it to the API comes later.
+Readers can now discuss and save what they read. Comments support editing,
+deletion by the author or an admin, flagging for moderation and a personal
+list. Likes and bookmarks are one-per-user records backed by unique indexes,
+and public blog reads attach `isLiked` and `isBookmarked` for the signed-in
+visitor. Deleting a blog takes its engagement with it. The client still renders
+its public pages from the local dummy data set; wiring it to the API comes
+later.
 
 ### Blog API
 
@@ -68,6 +69,62 @@ curl -X POST http://localhost:5000/api/v1/blogs \
   -d '{"title":"Learning Mongoose","excerpt":"A short tour","content":"Long form body","categoryName":"MongoDB","tags":["MongoDB"," Node ","mongodb"],"status":"published"}'
 ```
 
+### Engagement API
+
+Comments live under the blog they belong to and, once written, are managed by
+their own id.
+
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `GET` | `/blogs/:id/comments` | Public | Comments on a published blog, newest first |
+| `POST` | `/blogs/:id/comments` | Bearer token | Add a comment |
+| `GET` | `/comments/my` | Bearer token | The caller's comments with a blog summary |
+| `PATCH` | `/comments/:id` | Comment author | Edit a comment and mark it edited |
+| `PUT` | `/comments/:id` | Comment author | Same as `PATCH` |
+| `DELETE` | `/comments/:id` | Comment author or admin | Delete a comment |
+| `POST` | `/comments/:id/flag` | Bearer token | Flag someone else's comment for moderation |
+
+Likes belong to a blog, so they sit on the blog router.
+
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `POST` | `/blogs/:id/like` | Bearer token | Like a published blog |
+| `DELETE` | `/blogs/:id/like` | Bearer token | Remove the caller's like |
+| `GET` | `/blogs/:id/like-status` | Bearer token | Whether the caller liked it, plus the total |
+| `GET` | `/blogs/:id/likers` | Public | People who liked the blog, newest first |
+
+Bookmarks are private to the reader and mounted separately. Every route needs a
+token, and a save accepts either `/bookmarks/:blogId` or `POST /bookmarks` with
+`{ "blogId": "..." }` in the body.
+
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `GET` | `/bookmarks` | Bearer token | The caller's saved blogs, newest first |
+| `GET` | `/bookmarks/check/:blogId` | Bearer token | Whether the caller saved this blog |
+| `GET` | `/bookmarks/:blogId` | Bearer token | Same status lookup by path |
+| `POST` | `/bookmarks` | Bearer token | Save a blog using `blogId` in the body |
+| `POST` | `/bookmarks/:blogId` | Bearer token | Save a blog by path |
+| `DELETE` | `/bookmarks/:blogId` | Bearer token | Remove a saved blog |
+
+### Engagement rules
+
+- **One per user** — a unique compound index on `blog + user` makes a second
+  like or bookmark impossible, even if two requests race.
+- **Counters** — liking increments `likesCount`; unliking decrements it and
+  clamps at zero so a drifted counter cannot go negative.
+- **Published only** — comments, likes and bookmarks all require a published
+  blog. A draft answers `404` just like a missing post.
+- **Comment edits** — only the author can edit, and every edit sets
+  `isEdited`. Deletion is allowed for the author or an admin.
+- **Flagging** — you cannot flag your own comment and only count once. The
+  optional reason is trimmed to 200 characters and the flagger is recorded.
+- **Per-user flags** — public list, recent, slug and id reads run
+  `optionalAuth`. A valid token adds `isLiked` and `isBookmarked` to each blog;
+  a missing or stale token simply means an anonymous read with no flags. The
+  caller's own blog list carries the same flags.
+- **Cleanup** — deleting a blog removes its comments, likes and bookmarks
+  together, in parallel, before the blog row itself.
+
 ### Category API
 
 | Method | Endpoint | Access | What it does |
@@ -101,6 +158,18 @@ curl -X POST http://localhost:5000/api/v1/blogs \
   only for a published article.
 - **Errors** — controllers call `next(error)`; the central handler turns
   validation, cast and duplicate-key errors into one JSON shape.
+
+## Milestone 5 recap — blog content API
+
+- `Category` and `Blog` models with unique slugs, tag normalisation and a text
+  index for search
+- Category reads for everyone and admin-only create, rename and delete
+- Blog create, update, delete, publish and unpublish for the author or an admin
+- Drafts kept out of public reads and served through `/blogs/my/*` instead
+- Search, category and tag filters, four sort orders and pagination
+- Featured, trending, recent and related feeds plus atomic view counting
+- Tag listing and a popularity ranking built from published blogs
+- Dashboard totals for an author's drafts, published posts, views and likes
 
 ## Milestone 4 recap — accounts and JWT authentication
 
@@ -172,20 +241,28 @@ blogsphere/
         ├── controllers/
         │   ├── authController.js    # register, login, me, logout
         │   ├── blogController.js    # blog reads, writes and feeds
+        │   ├── bookmarkController.js# saved blogs and status checks
         │   ├── categoryController.js# category reads and admin writes
+        │   ├── commentController.js # comment reads, writes, flags
+        │   ├── likeController.js    # likes, status and likers
         │   └── tagController.js     # tag listing and popularity
         ├── middleware/
-        │   ├── authMiddleware.js    # bearer-token protection
+        │   ├── authMiddleware.js    # protect and optionalAuth
         │   ├── errorHandler.js      # JSON 404 and error handler
         │   └── roleMiddleware.js    # role-based access checks
         ├── models/
         │   ├── Blog.js        # article schema, tags and text index
+        │   ├── Bookmark.js    # saved blog and user, unique pair
         │   ├── Category.js    # topic schema and findOrCreate
+        │   ├── Comment.js     # comment content and moderation fields
+        │   ├── Like.js        # blog and user, unique pair
         │   └── User.js        # schema, hashing and safe output
         ├── routes/
         │   ├── authRoutes.js  # /api/v1/auth
-        │   ├── blogRoutes.js  # /api/v1/blogs
+        │   ├── blogRoutes.js  # /api/v1/blogs with comments and likes
+        │   ├── bookmarkRoutes.js # /api/v1/bookmarks
         │   ├── categoryRoutes.js # /api/v1/categories
+        │   ├── commentRoutes.js # /api/v1/comments
         │   ├── healthRoutes.js# GET /health probe
         │   └── tagRoutes.js   # /api/v1/tags
         └── utils/
