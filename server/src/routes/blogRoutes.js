@@ -1,6 +1,7 @@
 const express = require('express');
 const blogController = require('../controllers/blogController');
 const commentController = require('../controllers/commentController');
+const likeController = require('../controllers/likeController');
 const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -19,6 +20,11 @@ router.get('/my/stats', protect, blogController.getMyStats);
 
 router.get('/:id/comments', commentController.getComments);
 router.post('/:id/comments', protect, commentController.addComment);
+
+router.post('/:id/like', protect, likeController.likeBlog);
+router.delete('/:id/like', protect, likeController.unlikeBlog);
+router.get('/:id/like-status', protect, likeController.getLikeStatus);
+router.get('/:id/likers', likeController.getLikers);
 
 router.get('/:id/related', blogController.getRelatedBlogs);
 router.post('/:id/view', blogController.incrementView);
