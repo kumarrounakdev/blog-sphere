@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Blog = require('../models/Blog');
 const Category = require('../models/Category');
+const Comment = require('../models/Comment');
 const Like = require('../models/Like');
 const Bookmark = require('../models/Bookmark');
 const { buildUniqueSlug } = require('../utils/slugify');
@@ -494,10 +495,21 @@ async function updateBlog(req, res, next) {
   }
 }
 
+// Nothing should outlive the post, so clear its engagement before the blog row.
+async function deleteBlogCascade(blogId) {
+  await Promise.all([
+    Comment.deleteMany({ blog: blogId }),
+    Like.deleteMany({ blog: blogId }),
+    Bookmark.deleteMany({ blog: blogId }),
+  ]);
+
+  await Blog.deleteOne({ _id: blogId });
+}
+
 async function deleteBlog(req, res, next) {
   try {
     const blog = await loadManageableBlog(req.params.id, req.user);
-    await blog.deleteOne();
+    await deleteBlogCascade(blog._id);
 
     return res.status(200).json({
       success: true,
