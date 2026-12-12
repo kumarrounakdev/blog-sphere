@@ -136,6 +136,23 @@ async function deleteComment(req, res, next) {
   }
 }
 
+async function getMyComments(req, res, next) {
+  try {
+    const comments = await Comment.find({ author: req.user._id })
+      .populate({ path: 'blog', select: 'title slug status coverImage' })
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Your comments fetched successfully',
+      data: comments,
+      meta: { total: comments.length },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function flagComment(req, res, next) {
   try {
     const { id } = req.params;
@@ -181,4 +198,11 @@ async function flagComment(req, res, next) {
   }
 }
 
-module.exports = { getComments, addComment, updateComment, deleteComment, flagComment };
+module.exports = {
+  getComments,
+  addComment,
+  updateComment,
+  deleteComment,
+  getMyComments,
+  flagComment,
+};

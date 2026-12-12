@@ -6,6 +6,7 @@ const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const tagRoutes = require('./routes/tagRoutes');
 const blogRoutes = require('./routes/blogRoutes');
+const commentRoutes = require('./routes/commentRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Browsers send the exact scheme, host and port, so compare full origins.
@@ -46,6 +47,7 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/categories', categoryRoutes);
 app.use('/api/v1/tags', tagRoutes);
 app.use('/api/v1/blogs', blogRoutes);
+app.use('/api/v1/comments', commentRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
