@@ -40,4 +40,31 @@ async function protect(req, res, next) {
   }
 }
 
-module.exports = { protect };
+// Like protect, but a missing or invalid token just leaves req.user unset.
+// Public pages use it to add per-user flags without requiring a login.
+async function optionalAuth(req, res, next) {
+  try {
+    const header = req.headers.authorization || '';
+
+    if (!header.startsWith('Bearer ')) {
+      return next();
+    }
+
+    try {
+      const decoded = jwt.verify(header.split(' ')[1], process.env.JWT_SECRET);
+      const user = await User.findById(decoded.id);
+
+      if (user && !user.isSuspended && (decoded.tv || 0) === (user.tokenVersion || 0)) {
+        req.user = user;
+      }
+    } catch {
+      // A broken token simply means the visitor is anonymous here.
+    }
+
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { protect, optionalAuth };
