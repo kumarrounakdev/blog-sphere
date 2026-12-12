@@ -2,6 +2,34 @@ const mongoose = require('mongoose');
 const Bookmark = require('../models/Bookmark');
 const Blog = require('../models/Blog');
 
+async function getBookmarks(req, res, next) {
+  try {
+    const bookmarks = await Bookmark.find({ user: req.user._id })
+      .populate({
+        path: 'blog',
+        populate: [
+          { path: 'author', select: 'name avatar' },
+          { path: 'category', select: 'name slug' },
+        ],
+      })
+      .sort({ createdAt: -1 });
+
+    // Skip bookmarks whose blog was deleted in the meantime.
+    const data = bookmarks
+      .filter((bookmark) => bookmark.blog)
+      .map((bookmark) => ({ ...bookmark.toObject(), isBookmarked: true }));
+
+    return res.status(200).json({
+      success: true,
+      message: 'Bookmarks fetched successfully',
+      data,
+      meta: { total: data.length },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function addBookmark(req, res, next) {
   try {
     const { blogId } = req.params;
@@ -59,4 +87,24 @@ async function removeBookmark(req, res, next) {
   }
 }
 
-module.exports = { addBookmark, removeBookmark };
+async function checkBookmark(req, res, next) {
+  try {
+    const { blogId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(blogId)) {
+      return res.status(400).json({ success: false, message: 'Invalid blog id' });
+    }
+
+    const found = await Bookmark.exists({ blog: blogId, user: req.user._id });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Bookmark status fetched',
+      data: { bookmarked: Boolean(found) },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { getBookmarks, addBookmark, removeBookmark, checkBookmark };
