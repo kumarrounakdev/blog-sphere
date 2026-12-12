@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const Blog = require('../models/Blog');
 const Category = require('../models/Category');
+const Like = require('../models/Like');
+const Bookmark = require('../models/Bookmark');
 const { buildUniqueSlug } = require('../utils/slugify');
 const escapeRegex = require('../utils/escapeRegex');
 
@@ -16,6 +18,33 @@ const SORT_OPTIONS = {
   mostViewed: { viewsCount: -1 },
   mostLiked: { likesCount: -1 },
 };
+
+// Adds isLiked and isBookmarked for the current reader in two queries,
+// so a list never needs one lookup per card.
+async function withUserFlags(blogs, userId) {
+  if (!userId) {
+    return blogs;
+  }
+
+  const ids = blogs.map((blog) => blog._id);
+
+  const [likes, bookmarks] = await Promise.all([
+    Like.find({ user: userId, blog: { $in: ids } }).select('blog'),
+    Bookmark.find({ user: userId, blog: { $in: ids } }).select('blog'),
+  ]);
+
+  const likedIds = new Set(likes.map((like) => like.blog.toString()));
+  const bookmarkedIds = new Set(bookmarks.map((bookmark) => bookmark.blog.toString()));
+
+  return blogs.map((blog) => {
+    const plain = blog.toObject ? blog.toObject() : blog;
+
+    plain.isLiked = likedIds.has(blog._id.toString());
+    plain.isBookmarked = bookmarkedIds.has(blog._id.toString());
+
+    return plain;
+  });
+}
 
 async function getBlogs(req, res, next) {
   try {
@@ -67,10 +96,12 @@ async function getBlogs(req, res, next) {
       Blog.countDocuments(filter),
     ]);
 
+    const data = await withUserFlags(blogs, req.user ? req.user._id : null);
+
     return res.status(200).json({
       success: true,
       message: 'Blogs fetched successfully',
-      data: blogs,
+      data,
       meta: {
         total,
         page,
@@ -124,10 +155,12 @@ async function getRecentBlogs(req, res, next) {
       .sort({ publishedAt: -1, createdAt: -1 })
       .limit(6);
 
+    const data = await withUserFlags(blogs, req.user ? req.user._id : null);
+
     return res.status(200).json({
       success: true,
       message: 'Recent blogs fetched successfully',
-      data: blogs,
+      data,
     });
   } catch (error) {
     return next(error);
@@ -145,10 +178,12 @@ async function getBlogBySlug(req, res, next) {
       return res.status(404).json({ success: false, message: 'Blog not found' });
     }
 
+    const data = await withUserFlags([blog], req.user ? req.user._id : null);
+
     return res.status(200).json({
       success: true,
       message: 'Blog fetched successfully',
-      data: blog,
+      data: data[0],
     });
   } catch (error) {
     return next(error);
@@ -169,10 +204,12 @@ async function getBlogById(req, res, next) {
       return res.status(404).json({ success: false, message: 'Blog not found' });
     }
 
+    const data = await withUserFlags([blog], req.user ? req.user._id : null);
+
     return res.status(200).json({
       success: true,
       message: 'Blog fetched successfully',
-      data: blog,
+      data: data[0],
     });
   } catch (error) {
     return next(error);
@@ -314,10 +351,12 @@ async function getMyBlogs(req, res, next) {
       .populate(POPULATE)
       .sort({ updatedAt: -1 });
 
+    const data = await withUserFlags(blogs, req.user._id);
+
     return res.status(200).json({
       success: true,
       message: 'Your blogs fetched successfully',
-      data: blogs,
+      data,
       meta: { total: blogs.length },
     });
   } catch (error) {
