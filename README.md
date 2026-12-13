@@ -5,15 +5,15 @@ articles. Built with MongoDB, Express, React and Node.js.
 
 ## Status
 
-**Milestone 6 — engagement API**
+**Milestone 7 — administration and moderation API**
 
-Readers can now discuss and save what they read. Comments support editing,
-deletion by the author or an admin, flagging for moderation and a personal
-list. Likes and bookmarks are one-per-user records backed by unique indexes,
-and public blog reads attach `isLiked` and `isBookmarked` for the signed-in
-visitor. Deleting a blog takes its engagement with it. The client still renders
-its public pages from the local dummy data set; wiring it to the API comes
-later.
+The API now has an admin surface. The contact form stores inquiries that admins
+triage through new, read and resolved. Admins see platform totals, search
+users, change roles and suspend accounts, review and dismiss flagged comment
+reports, and manage every author's blogs with a featured toggle and a delete
+that cleans up engagement. Readers and authors are rejected from every
+`/admin` route. The client still renders its public pages from the local dummy
+data set; wiring it to the API comes later.
 
 ### Blog API
 
@@ -124,6 +124,61 @@ token, and a save accepts either `/bookmarks/:blogId` or `POST /bookmarks` with
   caller's own blog list carries the same flags.
 - **Cleanup** — deleting a blog removes its comments, likes and bookmarks
   together, in parallel, before the blog row itself.
+
+### Contact API
+
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `POST` | `/inquiries` | Public | Submit the contact form |
+
+The body needs `name`, `email`, `subject` and `message`. A new inquiry starts
+with status `new` and is stored for the admin queue.
+
+### Admin API
+
+Every route under `/api/v1/admin` runs `protect` and then
+`authorizeRoles('admin')`, so a missing token answers `401` and any non-admin
+account answers `403`.
+
+| Method | Endpoint | What it does |
+|---|---|---|
+| `GET` | `/admin/stats` | Users, blogs, published blogs, drafts, comments and new inquiries |
+| `GET` | `/admin/users?search=&role=` | Accounts with a safe payload, newest first |
+| `PATCH` | `/admin/users/:id/role` | Move an account between reader, author and admin |
+| `PATCH` | `/admin/users/:id/status` | Suspend or reactivate an account |
+| `GET` | `/admin/comments/flagged` | Flagged comments with author and blog populated |
+| `PATCH` | `/admin/comments/:id/dismiss` | Clear a report without deleting the comment |
+| `GET` | `/admin/blogs?search=&status=` | Every author's blogs, drafts included |
+| `PATCH` | `/admin/blogs/:id/feature` | Toggle the featured flag |
+| `DELETE` | `/admin/blogs/:id` | Delete any blog and its engagement |
+| `GET` | `/admin/inquiries?status=` | Contact messages plus the new-message count |
+| `PATCH` | `/admin/inquiries/:id/status` | Move an inquiry through new, read and resolved |
+
+### Administration rules
+
+- **Self protection** — an admin cannot drop their own admin role or suspend
+  their own account.
+- **Suspension** — `protect` checks `isSuspended` on every request, so a
+  suspended account loses access immediately even with a valid token.
+- **Moderation** — dismissing a flag clears `isFlagged`, `flagReason` and
+  `flaggedBy`, but keeps the comment itself for the discussion.
+- **Featuring** — drafts cannot be featured; an admin must publish first.
+- **Admin delete** — the admin path reuses the same engagement cascade as the
+  author delete, so no orphan comments, likes or bookmarks remain.
+- **Inquiries** — the public form only returns the new id; reading and triage
+  stay behind the admin guard.
+
+## Milestone 6 recap — engagement API
+
+- `Comment`, `Like` and `Bookmark` models, with unique blog-and-user pairs for
+  likes and bookmarks
+- Comment create, read, edit, delete and flag plus `/comments/my`
+- Like and unlike with `likesCount` maintenance, like status and a public
+  likers list
+- Bookmark save, remove, check and a populated saved list
+- `optionalAuth` and `withUserFlags` adding `isLiked` and `isBookmarked` to
+  public blog reads
+- Cascade cleanup of comments, likes and bookmarks when a blog is deleted
 
 ### Category API
 
@@ -239,11 +294,13 @@ blogsphere/
         ├── config/
         │   └── db.js          # Mongoose connection helper
         ├── controllers/
+        │   ├── adminController.js    # stats, users, moderation, blogs
         │   ├── authController.js    # register, login, me, logout
         │   ├── blogController.js    # blog reads, writes and feeds
         │   ├── bookmarkController.js# saved blogs and status checks
         │   ├── categoryController.js# category reads and admin writes
         │   ├── commentController.js # comment reads, writes, flags
+        │   ├── inquiryController.js # contact form and admin triage
         │   ├── likeController.js    # likes, status and likers
         │   └── tagController.js     # tag listing and popularity
         ├── middleware/
@@ -255,15 +312,18 @@ blogsphere/
         │   ├── Bookmark.js    # saved blog and user, unique pair
         │   ├── Category.js    # topic schema and findOrCreate
         │   ├── Comment.js     # comment content and moderation fields
+        │   ├── ContactMessage.js # contact form and triage status
         │   ├── Like.js        # blog and user, unique pair
         │   └── User.js        # schema, hashing and safe output
         ├── routes/
+        │   ├── adminRoutes.js # /api/v1/admin
         │   ├── authRoutes.js  # /api/v1/auth
         │   ├── blogRoutes.js  # /api/v1/blogs with comments and likes
         │   ├── bookmarkRoutes.js # /api/v1/bookmarks
         │   ├── categoryRoutes.js # /api/v1/categories
         │   ├── commentRoutes.js # /api/v1/comments
         │   ├── healthRoutes.js# GET /health probe
+        │   ├── inquiryRoutes.js # /api/v1/inquiries
         │   └── tagRoutes.js   # /api/v1/tags
         └── utils/
             ├── escapeRegex.js # safe RegExp input
