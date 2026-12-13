@@ -148,4 +148,58 @@ async function changeUserStatus(req, res, next) {
   }
 }
 
-module.exports = { getStats, getUsers, changeUserRole, changeUserStatus };
+async function getFlaggedComments(req, res, next) {
+  try {
+    const comments = await Comment.find({ isFlagged: true })
+      .populate('author', 'name email avatar')
+      .populate('blog', 'title slug status')
+      .sort({ updatedAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Flagged comments fetched successfully',
+      data: comments,
+      meta: { total: comments.length },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function dismissFlag(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid comment id' });
+    }
+
+    const comment = await Comment.findById(id);
+
+    if (!comment) {
+      return res.status(404).json({ success: false, message: 'Comment not found' });
+    }
+
+    comment.isFlagged = false;
+    comment.flagReason = '';
+    comment.flaggedBy = [];
+    await comment.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Flag dismissed',
+      data: comment,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = {
+  getStats,
+  getUsers,
+  changeUserRole,
+  changeUserStatus,
+  getFlaggedComments,
+  dismissFlag,
+};

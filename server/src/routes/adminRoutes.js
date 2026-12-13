@@ -17,6 +17,9 @@ router.patch('/users/:id/role', adminController.changeUserRole);
 
 router.patch('/users/:id/status', adminController.changeUserStatus);
 
+router.get('/comments/flagged', adminController.getFlaggedComments);
+router.patch('/comments/:id/dismiss', adminController.dismissFlag);
+
 router.get('/inquiries', inquiryController.getInquiries);
 router.patch('/inquiries/:id/status', inquiryController.updateInquiryStatus);
 
