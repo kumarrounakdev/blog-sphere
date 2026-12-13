@@ -108,4 +108,44 @@ async function changeUserRole(req, res, next) {
   }
 }
 
-module.exports = { getStats, getUsers, changeUserRole };
+async function changeUserStatus(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid user id' });
+    }
+
+    const { isSuspended } = req.body;
+
+    if (typeof isSuspended !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        message: 'isSuspended (boolean) is required',
+      });
+    }
+
+    if (id === req.user._id.toString() && isSuspended) {
+      return res.status(400).json({
+        success: false,
+        message: 'You cannot suspend your own account',
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(id, { isSuspended }, { new: true });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: isSuspended ? 'User suspended' : 'User activated',
+      data: user.toSafeJSON(),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { getStats, getUsers, changeUserRole, changeUserStatus };

@@ -15,6 +15,8 @@ router.get('/users', adminController.getUsers);
 
 router.patch('/users/:id/role', adminController.changeUserRole);
 
+router.patch('/users/:id/status', adminController.changeUserStatus);
+
 router.get('/inquiries', inquiryController.getInquiries);
 router.patch('/inquiries/:id/status', inquiryController.updateInquiryStatus);
 
