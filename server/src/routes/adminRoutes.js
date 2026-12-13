@@ -13,6 +13,8 @@ router.get('/stats', adminController.getStats);
 
 router.get('/users', adminController.getUsers);
 
+router.patch('/users/:id/role', adminController.changeUserRole);
+
 router.get('/inquiries', inquiryController.getInquiries);
 router.patch('/inquiries/:id/status', inquiryController.updateInquiryStatus);
 

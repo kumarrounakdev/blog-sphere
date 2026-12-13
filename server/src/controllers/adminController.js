@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Blog = require('../models/Blog');
 const Comment = require('../models/Comment');
@@ -67,4 +68,44 @@ async function getUsers(req, res, next) {
   }
 }
 
-module.exports = { getStats, getUsers };
+async function changeUserRole(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid user id' });
+    }
+
+    const { role } = req.body;
+
+    if (!['reader', 'author', 'admin'].includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Role must be reader, author or admin',
+      });
+    }
+
+    if (id === req.user._id.toString() && role !== 'admin') {
+      return res.status(400).json({
+        success: false,
+        message: 'You cannot remove your own admin role',
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(id, { role }, { new: true });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `User role changed to ${role}`,
+      data: user.toSafeJSON(),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { getStats, getUsers, changeUserRole };
