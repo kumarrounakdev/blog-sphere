@@ -11,6 +11,8 @@ router.use(protect, authorizeRoles('admin'));
 
 router.get('/stats', adminController.getStats);
 
+router.get('/users', adminController.getUsers);
+
 router.get('/inquiries', inquiryController.getInquiries);
 router.patch('/inquiries/:id/status', inquiryController.updateInquiryStatus);
 
