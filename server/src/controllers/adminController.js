@@ -4,6 +4,7 @@ const Blog = require('../models/Blog');
 const Comment = require('../models/Comment');
 const ContactMessage = require('../models/ContactMessage');
 const escapeRegex = require('../utils/escapeRegex');
+const { deleteBlogCascade } = require('./blogController');
 
 async function getStats(req, res, next) {
   try {
@@ -195,6 +196,95 @@ async function dismissFlag(req, res, next) {
   }
 }
 
+async function getAdminBlogs(req, res, next) {
+  try {
+    const search = (req.query.search || '').trim();
+    const status = req.query.status;
+    const filter = {};
+
+    if (status === 'draft' || status === 'published') {
+      filter.status = status;
+    }
+
+    if (search) {
+      filter.title = new RegExp(escapeRegex(search), 'i');
+    }
+
+    const blogs = await Blog.find(filter)
+      .populate('author', 'name email avatar')
+      .populate('category', 'name slug')
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: 'All blogs fetched successfully',
+      data: blogs,
+      meta: { total: blogs.length },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function toggleFeatureBlog(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid blog id' });
+    }
+
+    const blog = await Blog.findById(id);
+
+    if (!blog) {
+      return res.status(404).json({ success: false, message: 'Blog not found' });
+    }
+
+    if (blog.status === 'draft' && !blog.isFeatured) {
+      return res.status(400).json({
+        success: false,
+        message: 'Publish the blog before featuring it',
+      });
+    }
+
+    blog.isFeatured = !blog.isFeatured;
+    await blog.save();
+
+    return res.status(200).json({
+      success: true,
+      message: blog.isFeatured ? 'Blog featured' : 'Blog unfeatured',
+      data: { _id: blog._id, isFeatured: blog.isFeatured },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function adminDeleteBlog(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid blog id' });
+    }
+
+    const blog = await Blog.findById(id).select('_id');
+
+    if (!blog) {
+      return res.status(404).json({ success: false, message: 'Blog not found' });
+    }
+
+    await deleteBlogCascade(blog._id);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Blog deleted successfully',
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getStats,
   getUsers,
@@ -202,4 +292,7 @@ module.exports = {
   changeUserStatus,
   getFlaggedComments,
   dismissFlag,
+  getAdminBlogs,
+  toggleFeatureBlog,
+  adminDeleteBlog,
 };

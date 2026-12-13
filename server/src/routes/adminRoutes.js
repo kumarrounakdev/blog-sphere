@@ -20,6 +20,10 @@ router.patch('/users/:id/status', adminController.changeUserStatus);
 router.get('/comments/flagged', adminController.getFlaggedComments);
 router.patch('/comments/:id/dismiss', adminController.dismissFlag);
 
+router.get('/blogs', adminController.getAdminBlogs);
+router.patch('/blogs/:id/feature', adminController.toggleFeatureBlog);
+router.delete('/blogs/:id', adminController.adminDeleteBlog);
+
 router.get('/inquiries', inquiryController.getInquiries);
 router.patch('/inquiries/:id/status', inquiryController.updateInquiryStatus);
 

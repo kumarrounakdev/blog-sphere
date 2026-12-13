@@ -579,6 +579,7 @@ module.exports = {
   getMyStats,
   updateBlog,
   deleteBlog,
+  deleteBlogCascade,
   publishBlog,
   unpublishBlog,
 };
