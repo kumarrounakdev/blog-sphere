@@ -87,6 +87,55 @@ async function updateProfile(req, res, next) {
   }
 }
 
+async function getAuthors(req, res, next) {
+  try {
+    // Count published blogs per author so the page can show real totals.
+    const authors = await User.aggregate([
+      { $match: { role: { $in: ['author', 'admin'] }, isSuspended: { $ne: true } } },
+      {
+        $lookup: {
+          from: 'blogs',
+          let: { userId: '$_id' },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ['$author', '$$userId'] },
+                    { $eq: ['$status', 'published'] },
+                  ],
+                },
+              },
+            },
+            { $count: 'count' },
+          ],
+          as: 'published',
+        },
+      },
+      {
+        $project: {
+          name: 1,
+          avatar: 1,
+          bio: 1,
+          socialLinks: 1,
+          createdAt: 1,
+          publishedBlogs: { $ifNull: [{ $arrayElemAt: ['$published.count', 0] }, 0] },
+        },
+      },
+      { $sort: { publishedBlogs: -1, name: 1 } },
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Authors fetched successfully',
+      data: authors,
+      meta: { total: authors.length },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function getPublicProfile(req, res, next) {
   try {
     const { id } = req.params;
@@ -154,4 +203,4 @@ async function getAuthorBlogs(req, res, next) {
   }
 }
 
-module.exports = { getProfile, updateProfile, getPublicProfile, getAuthorBlogs };
+module.exports = { getProfile, updateProfile, getAuthors, getPublicProfile, getAuthorBlogs };
