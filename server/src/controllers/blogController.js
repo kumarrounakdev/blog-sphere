@@ -564,6 +564,30 @@ async function unpublishBlog(req, res, next) {
   }
 }
 
+async function uploadCoverHandler(req, res, next) {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No image uploaded. Send multipart/form-data with field "cover"',
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Cover image uploaded',
+      data: {
+        url: '/uploads/' + req.file.filename,
+        filename: req.file.filename,
+        sizeBytes: req.file.size,
+        mimetype: req.file.mimetype,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getBlogs,
   getFeaturedBlogs,
@@ -582,4 +606,5 @@ module.exports = {
   deleteBlogCascade,
   publishBlog,
   unpublishBlog,
+  uploadCoverHandler,
 };
