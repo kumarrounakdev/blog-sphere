@@ -5,15 +5,16 @@ articles. Built with MongoDB, Express, React and Node.js.
 
 ## Status
 
-**Milestone 7 — administration and moderation API**
+**Milestone 8 — profiles, media and account security**
 
-The API now has an admin surface. The contact form stores inquiries that admins
-triage through new, read and resolved. Admins see platform totals, search
-users, change roles and suspend accounts, review and dismiss flagged comment
-reports, and manage every author's blogs with a featured toggle and a delete
-that cleans up engagement. Readers and authors are rejected from every
-`/admin` route. The client still renders its public pages from the local dummy
-data set; wiring it to the API comes later.
+The API now covers the account surface around publishing. Signed-in users can
+read and update their own profile, upload an avatar, and change or reset a
+password. Public author pages expose a safe profile and paginated published
+posts, and the authors list ranks active writers by published output. Blog
+covers and avatars are stored on disk behind multer checks and served from
+`/uploads`. Auth and contact routes are rate limited. The client still renders
+its public pages from the local dummy data set; wiring it to the API comes
+later.
 
 ### Blog API
 
@@ -38,36 +39,48 @@ Base URL: `http://localhost:5000/api/v1`
 | `PATCH` | `/blogs/:id/publish` | Owner or admin | Move a draft to published |
 | `PATCH` | `/blogs/:id/unpublish` | Owner or admin | Move a published article back to draft |
 
-Query parameters for `GET /blogs`:
+### Auth and account API
 
-| Parameter | Values | Default |
-|---|---|---|
-| `search` | Any text, matched against title, excerpt, content and tags | empty |
-| `category` | Category slug or ObjectId | empty |
-| `tag` | A single tag | empty |
-| `sort` | `newest`, `oldest`, `mostViewed`, `mostLiked` | `newest` |
-| `page` | 1 and up | `1` |
-| `limit` | 1 to 50 | `6` |
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `POST` | `/auth/register` | Public, rate limited | Create an account |
+| `POST` | `/auth/login` | Public, rate limited | Log in and receive a token |
+| `GET` | `/auth/me` | Bearer token | Return the current user |
+| `POST` | `/auth/logout` | Bearer token | Bump tokenVersion to invalidate old tokens |
+| `PUT` | `/auth/change-password` | Bearer token | Change the password and return a fresh token |
+| `GET` | `/auth/verify-token` | Bearer token | Confirm the session is still valid |
+| `POST` | `/auth/forgot-password` | Public, rate limited | Issue a reset link |
+| `POST` | `/auth/reset-password` | Public, rate limited | Reset the password with a token |
 
-The list response adds pagination metadata:
+Password reset stores only a SHA-256 hash of the token with a 30 minute expiry.
+The forgot-password response is the same whether or not the email exists. In
+development the reset link is logged and also returned as `devResetLink`.
 
-```json
-{
-  "success": true,
-  "message": "Blogs fetched successfully",
-  "data": [],
-  "meta": { "total": 42, "page": 1, "limit": 6, "totalPages": 7 }
-}
-```
+### Profile and author API
 
-Create an article with an existing category id or a typed name:
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `GET` | `/users/profile` | Bearer token | The caller's safe profile |
+| `PATCH` | `/users/profile` | Bearer token | Update name, bio, avatar or social links |
+| `PUT` | `/users/profile` | Bearer token | Same as `PATCH` |
+| `POST` | `/users/avatar` | Bearer token | Upload an avatar image |
+| `GET` | `/users/authors` | Public | Active authors and admins with published counts |
+| `GET` | `/users/:id` | Public | A safe public author profile |
+| `GET` | `/users/:id/blogs` | Public | Paginated published blogs for one author |
 
-```bash
-curl -X POST http://localhost:5000/api/v1/blogs \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer <token>" \
-  -d '{"title":"Learning Mongoose","excerpt":"A short tour","content":"Long form body","categoryName":"MongoDB","tags":["MongoDB"," Node ","mongodb"],"status":"published"}'
-```
+Profile updates can switch between `reader` and `author`; granting or removing
+`admin` stays in the admin panel.
+
+### Upload API
+
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `POST` | `/uploads/cover` | Bearer token | Upload a blog cover image |
+| `POST` | `/uploads/avatar` | Bearer token | Upload an avatar image |
+
+Uploads accept JPEG, PNG or WebP files (`cover` up to 5 MB, `avatar` up to 2
+MB) and return a public `/uploads/...` URL. The `server/uploads/` directory is
+served as static files.
 
 ### Engagement API
 
@@ -106,30 +119,11 @@ token, and a save accepts either `/bookmarks/:blogId` or `POST /bookmarks` with
 | `POST` | `/bookmarks/:blogId` | Bearer token | Save a blog by path |
 | `DELETE` | `/bookmarks/:blogId` | Bearer token | Remove a saved blog |
 
-### Engagement rules
-
-- **One per user** — a unique compound index on `blog + user` makes a second
-  like or bookmark impossible, even if two requests race.
-- **Counters** — liking increments `likesCount`; unliking decrements it and
-  clamps at zero so a drifted counter cannot go negative.
-- **Published only** — comments, likes and bookmarks all require a published
-  blog. A draft answers `404` just like a missing post.
-- **Comment edits** — only the author can edit, and every edit sets
-  `isEdited`. Deletion is allowed for the author or an admin.
-- **Flagging** — you cannot flag your own comment and only count once. The
-  optional reason is trimmed to 200 characters and the flagger is recorded.
-- **Per-user flags** — public list, recent, slug and id reads run
-  `optionalAuth`. A valid token adds `isLiked` and `isBookmarked` to each blog;
-  a missing or stale token simply means an anonymous read with no flags. The
-  caller's own blog list carries the same flags.
-- **Cleanup** — deleting a blog removes its comments, likes and bookmarks
-  together, in parallel, before the blog row itself.
-
 ### Contact API
 
 | Method | Endpoint | Access | What it does |
 |---|---|---|---|
-| `POST` | `/inquiries` | Public | Submit the contact form |
+| `POST` | `/inquiries` | Public, rate limited | Submit the contact form |
 
 The body needs `name`, `email`, `subject` and `message`. A new inquiry starts
 with status `new` and is stored for the admin queue.
@@ -154,19 +148,40 @@ account answers `403`.
 | `GET` | `/admin/inquiries?status=` | Contact messages plus the new-message count |
 | `PATCH` | `/admin/inquiries/:id/status` | Move an inquiry through new, read and resolved |
 
-### Administration rules
+### Category and tag API
 
-- **Self protection** — an admin cannot drop their own admin role or suspend
-  their own account.
-- **Suspension** — `protect` checks `isSuspended` on every request, so a
-  suspended account loses access immediately even with a valid token.
-- **Moderation** — dismissing a flag clears `isFlagged`, `flagReason` and
-  `flaggedBy`, but keeps the comment itself for the discussion.
-- **Featuring** — drafts cannot be featured; an admin must publish first.
-- **Admin delete** — the admin path reuses the same engagement cascade as the
-  author delete, so no orphan comments, likes or bookmarks remain.
-- **Inquiries** — the public form only returns the new id; reading and triage
-  stay behind the admin guard.
+| Method | Endpoint | Access | What it does |
+|---|---|---|---|
+| `GET` | `/categories` | Public | Categories with their published blog counts |
+| `GET` | `/categories/:slug` | Public | One category by slug |
+| `POST` | `/categories` | Admin | Create a category |
+| `PUT` | `/categories/:id` | Admin | Rename or describe a category |
+| `DELETE` | `/categories/:id` | Admin | Delete an unused category |
+| `GET` | `/tags` | Public | Every tag used by a published blog, sorted |
+| `GET` | `/tags/popular?limit=15` | Public | Tags ranked by published usage |
+
+### Rules worth knowing
+
+- **Passwords** — hashed with bcrypt, never returned. Changing or resetting a
+  password bumps `tokenVersion` and returns a fresh token.
+- **Rate limits** — register/login, password reset and contact submissions have
+  their own limiters. Limits are skipped only when `DISABLE_RATE_LIMIT=true`
+  in development or test.
+- **Uploads** — only JPEG, PNG and WebP are accepted. Filenames are random and
+  multer errors return JSON, not HTML.
+- **Public profiles** — suspended accounts answer `404`; the public payload
+  never includes email, password or suspension internals.
+- **Ownership** — blog writes require the author or an admin. Admin role
+  changes and suspensions go through the admin panel.
+- **Cleanup** — deleting a blog removes its comments, likes and bookmarks
+  together before the blog row itself.
+
+## Milestone 7 recap — administration and moderation API
+
+- Contact form storage and admin triage for inquiries
+- Admin stats, user search, role changes and suspension controls
+- Flagged-comment queue with dismiss
+- Admin blog list, feature toggle and cascade delete
 
 ## Milestone 6 recap — engagement API
 
@@ -179,40 +194,6 @@ account answers `403`.
 - `optionalAuth` and `withUserFlags` adding `isLiked` and `isBookmarked` to
   public blog reads
 - Cascade cleanup of comments, likes and bookmarks when a blog is deleted
-
-### Category API
-
-| Method | Endpoint | Access | What it does |
-|---|---|---|---|
-| `GET` | `/categories` | Public | Categories with their published blog counts |
-| `GET` | `/categories/:slug` | Public | One category by slug |
-| `POST` | `/categories` | Admin | Create a category |
-| `PUT` | `/categories/:id` | Admin | Rename or describe a category |
-| `DELETE` | `/categories/:id` | Admin | Delete an unused category |
-
-### Tag API
-
-| Method | Endpoint | Access | What it does |
-|---|---|---|---|
-| `GET` | `/tags` | Public | Every tag used by a published blog, sorted |
-| `GET` | `/tags/popular?limit=15` | Public | Tags ranked by published usage |
-
-### Publishing rules
-
-- **Drafts and published** — new blogs default to `draft`. Only `published`
-  articles appear in public lists and single reads.
-- **Category** — a write accepts `category` (ObjectId) or `categoryName`. A new
-  name is created through `Category.findOrCreate`, which matches existing
-  topics case-insensitively.
-- **Slugs** — generated from the title with `buildUniqueSlug`; renaming a blog
-  regenerates its slug and keeps it unique.
-- **Tags** — trimmed, lowercased and de-duplicated by a pre-validate hook.
-- **Ownership** — updates, deletes, publish and unpublish require the author or
-  an admin; anyone else gets `403`.
-- **Views** — `POST /blogs/:id/view` increments `viewsCount` atomically and
-  only for a published article.
-- **Errors** — controllers call `next(error)`; the central handler turns
-  validation, cast and duplicate-key errors into one JSON shape.
 
 ## Milestone 5 recap — blog content API
 
@@ -288,6 +269,7 @@ blogsphere/
 └── server/                    # Express + MongoDB API
     ├── package.json           # dependencies and start/dev scripts
     ├── .env.example           # documented environment template
+    ├── uploads/               # user-uploaded images (gitignored content)
     └── src/
         ├── app.js             # Express app, middleware and routes
         ├── server.js          # dotenv, MongoDB, HTTP bootstrap
@@ -295,18 +277,21 @@ blogsphere/
         │   └── db.js          # Mongoose connection helper
         ├── controllers/
         │   ├── adminController.js    # stats, users, moderation, blogs
-        │   ├── authController.js    # register, login, me, logout
-        │   ├── blogController.js    # blog reads, writes and feeds
+        │   ├── authController.js    # auth, password change/reset
+        │   ├── blogController.js    # blog reads, writes, covers
         │   ├── bookmarkController.js# saved blogs and status checks
         │   ├── categoryController.js# category reads and admin writes
         │   ├── commentController.js # comment reads, writes, flags
         │   ├── inquiryController.js # contact form and admin triage
         │   ├── likeController.js    # likes, status and likers
-        │   └── tagController.js     # tag listing and popularity
+        │   ├── tagController.js     # tag listing and popularity
+        │   └── userController.js    # profile, authors, avatars
         ├── middleware/
         │   ├── authMiddleware.js    # protect and optionalAuth
         │   ├── errorHandler.js      # JSON 404 and error handler
-        │   └── roleMiddleware.js    # role-based access checks
+        │   ├── rateLimiter.js       # auth/reset/contact limits
+        │   ├── roleMiddleware.js    # role-based access checks
+        │   └── uploadMiddleware.js  # multer image uploads
         ├── models/
         │   ├── Blog.js        # article schema, tags and text index
         │   ├── Bookmark.js    # saved blog and user, unique pair
@@ -324,10 +309,13 @@ blogsphere/
         │   ├── commentRoutes.js # /api/v1/comments
         │   ├── healthRoutes.js# GET /health probe
         │   ├── inquiryRoutes.js # /api/v1/inquiries
-        │   └── tagRoutes.js   # /api/v1/tags
+        │   ├── tagRoutes.js   # /api/v1/tags
+        │   ├── uploadRoutes.js# /api/v1/uploads
+        │   └── userRoutes.js  # /api/v1/users
         └── utils/
             ├── escapeRegex.js # safe RegExp input
             ├── generateToken.js # JWT signing helper
+            ├── mailer.js      # password reset link helper
             └── slugify.js     # slug generation
 ```
 
