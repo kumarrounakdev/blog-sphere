@@ -3,6 +3,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const tagRoutes = require('./routes/tagRoutes');
 const blogRoutes = require('./routes/blogRoutes');
@@ -47,6 +48,7 @@ app.use('/health', healthRoutes);
 app.use('/api/v1/health', healthRoutes);
 
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/categories', categoryRoutes);
 app.use('/api/v1/tags', tagRoutes);
 app.use('/api/v1/blogs', blogRoutes);
