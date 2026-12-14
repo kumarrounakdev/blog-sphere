@@ -203,4 +203,34 @@ async function getAuthorBlogs(req, res, next) {
   }
 }
 
-module.exports = { getProfile, updateProfile, getAuthors, getPublicProfile, getAuthorBlogs };
+async function uploadAvatarHandler(req, res, next) {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No image uploaded. Send multipart/form-data with field "avatar"',
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+    user.avatar = '/uploads/' + req.file.filename;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Avatar updated successfully',
+      data: { url: user.avatar, ...user.toSafeJSON() },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = {
+  getProfile,
+  updateProfile,
+  getAuthors,
+  getPublicProfile,
+  getAuthorBlogs,
+  uploadAvatarHandler,
+};
