@@ -10,5 +10,6 @@ router.get('/me', protect, authController.getMe);
 router.post('/logout', protect, authController.logout);
 router.put('/change-password', protect, authController.changePassword);
 router.get('/verify-token', protect, authController.verifyToken);
+router.post('/forgot-password', authController.forgotPassword);
 
 module.exports = router;

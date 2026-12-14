@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
+const { createResetToken, sendResetEmail, hashToken } = require('../utils/mailer');
 
 async function register(req, res, next) {
   try {
@@ -139,4 +140,45 @@ async function verifyToken(req, res, next) {
   }
 }
 
-module.exports = { register, login, getMe, logout, changePassword, verifyToken };
+async function forgotPassword(req, res, next) {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Email is required' });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    if (!user) {
+      // Same message either way so nobody can guess which emails exist.
+      return res.status(200).json({
+        success: true,
+        message: 'If an account exists for that email, a reset link has been sent',
+      });
+    }
+
+    const rawToken = createResetToken();
+    user.resetPasswordToken = hashToken(rawToken);
+    user.resetPasswordExpire = new Date(Date.now() + 30 * 60 * 1000);
+    await user.save({ validateBeforeSave: false });
+
+    const link = await sendResetEmail({ to: user.email, name: user.name, rawToken });
+    const data = { expiresInMinutes: 30 };
+
+    // In development we return the link so testing is easy.
+    if (process.env.NODE_ENV !== 'production') {
+      data.devResetLink = link;
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'If an account exists for that email, a reset link has been sent',
+      data,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { register, login, getMe, logout, changePassword, verifyToken, forgotPassword };
