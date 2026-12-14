@@ -1,4 +1,9 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
+const Blog = require('../models/Blog');
+
+// Only fields that belong on a public author page.
+const PUBLIC_FIELDS = 'name avatar bio socialLinks role createdAt isSuspended';
 
 async function getProfile(req, res, next) {
   try {
@@ -82,4 +87,71 @@ async function updateProfile(req, res, next) {
   }
 }
 
-module.exports = { getProfile, updateProfile };
+async function getPublicProfile(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid user id' });
+    }
+
+    const user = await User.findById(id).select(PUBLIC_FIELDS);
+
+    if (!user || user.isSuspended) {
+      return res.status(404).json({ success: false, message: 'Author not found' });
+    }
+
+    const publishedBlogs = await Blog.countDocuments({ author: user._id, status: 'published' });
+    const publicUser = user.toObject();
+    delete publicUser.isSuspended;
+
+    return res.status(200).json({
+      success: true,
+      message: 'Author fetched successfully',
+      data: { ...publicUser, publishedBlogs },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getAuthorBlogs(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid user id' });
+    }
+
+    const author = await User.findById(id).select('_id');
+
+    if (!author) {
+      return res.status(404).json({ success: false, message: 'Author not found' });
+    }
+
+    const page = Math.max(Number.parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 6, 1), 50);
+    const filter = { author: id, status: 'published' };
+
+    const [blogs, total] = await Promise.all([
+      Blog.find(filter)
+        .populate('author', 'name avatar')
+        .populate('category', 'name slug')
+        .sort({ publishedAt: -1, createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit),
+      Blog.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Author blogs fetched successfully',
+      data: blogs,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) || 0 },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { getProfile, updateProfile, getPublicProfile, getAuthorBlogs };
