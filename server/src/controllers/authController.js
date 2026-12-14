@@ -127,4 +127,16 @@ async function changePassword(req, res, next) {
   }
 }
 
-module.exports = { register, login, getMe, logout, changePassword };
+async function verifyToken(req, res, next) {
+  try {
+    return res.status(200).json({
+      success: true,
+      message: 'Token is valid',
+      data: { valid: true, user: req.user.toSafeJSON() },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { register, login, getMe, logout, changePassword, verifyToken };
