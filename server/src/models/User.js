@@ -45,6 +45,8 @@ const userSchema = new mongoose.Schema(
       linkedin: { type: String, default: '' },
     },
     isSuspended: { type: Boolean, default: false },
+    resetPasswordToken: { type: String, select: false },
+    resetPasswordExpire: { type: Date, select: false },
     // Incremented on logout so tokens issued before it stop working.
     tokenVersion: { type: Number, default: 0 },
   },
