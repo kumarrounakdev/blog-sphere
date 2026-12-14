@@ -88,4 +88,43 @@ async function logout(req, res, next) {
   }
 }
 
-module.exports = { register, login, getMe, logout };
+async function changePassword(req, res, next) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'currentPassword and newPassword are required',
+      });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 6 characters',
+      });
+    }
+
+    const user = await User.findById(req.user._id).select('+password');
+    const match = await user.comparePassword(currentPassword);
+
+    if (!match) {
+      return res.status(400).json({ success: false, message: 'Current password is incorrect' });
+    }
+
+    user.password = newPassword;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Password changed successfully',
+      data: { token: generateToken(user) },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { register, login, getMe, logout, changePassword };
