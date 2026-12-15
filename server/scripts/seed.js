@@ -149,7 +149,58 @@ async function run() {
   console.log('Clearing existing collections...');
   await clearCollections();
 
+  console.log('Seeding users...');
+  const createdUsers = {};
+  for (const user of users) {
+    const record = await User.create({ ...user, password: PASSWORD });
+    createdUsers[record.email.split('@')[0]] = record;
+    console.log(`  ${record.name} <${record.email}> role=${record.role}`);
+  }
+
+  console.log('Seeding categories...');
+  const categoryMap = {};
+  for (const category of categories) {
+    const record = await Category.create({ ...category, slug: slugify(category.name) });
+    categoryMap[record.name] = record;
+  }
+
+  console.log('Seeding blogs...');
+  const createdBlogs = [];
+  let daysAgo = blogs.length;
+  for (const blog of blogs) {
+    daysAgo -= 1;
+    const publishedAt = blog.status === 'published'
+      ? new Date(Date.now() - daysAgo * 86400000)
+      : null;
+
+    const record = await Blog.create({
+      title: blog.title,
+      slug: slugify(blog.title),
+      excerpt: blog.excerpt,
+      content: blog.content,
+      coverImage: blog.coverImage,
+      author: createdUsers[blog.author]._id,
+      category: categoryMap[blog.category]._id,
+      tags: blog.tags,
+      status: blog.status,
+      isFeatured: blog.isFeatured,
+      viewsCount: blog.viewsCount,
+      likesCount: 0,
+      publishedAt,
+      createdAt: publishedAt || new Date(Date.now() - daysAgo * 86400000),
+    });
+
+    createdBlogs.push(record);
+  }
+
   console.log('\nSeed complete.');
+  console.log(`  Users:      ${Object.keys(createdUsers).length}`);
+  console.log(`  Categories: ${Object.keys(categoryMap).length}`);
+  console.log(`  Blogs:      ${createdBlogs.length} (${createdBlogs.filter((blog) => blog.status === 'published').length} published)`);
+  console.log(`\nDemo accounts (password: ${PASSWORD})`);
+  console.log('  Admin: admin@blogsphere.dev');
+  console.log('  Author: aarav@blogsphere.dev / meera@blogsphere.dev / kabir@blogsphere.dev');
+  console.log('  Reader: reader@blogsphere.dev');
   await mongoose.connection.close();
 }
 
