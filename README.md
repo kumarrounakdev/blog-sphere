@@ -5,9 +5,17 @@ articles. Built with MongoDB, Express, React and Node.js.
 
 ## Status
 
-**Milestone 8 — profiles, media and account security**
+**Milestone 9 — local setup and demo data**
 
-The API now covers the account surface around publishing. Signed-in users can
+The API is now easy to bring up from an empty database. An expanded
+`.env.example` documents Atlas and local MongoDB connections, JWT secrets,
+CORS origins and the optional rate-limit bypass. `npm run seed` fills the
+database with demo users, categories, articles, comments, likes, bookmarks and
+inquiries, while `npm run make-admin -- <email>` promotes or creates an admin
+account from the command line. Bundled SVG covers give seeded articles ready
+images under `/uploads`.
+
+Milestone 8 added the account and media API described below: signed-in users can
 read and update their own profile, upload an avatar, and change or reset a
 password. Public author pages expose a safe profile and paginated published
 posts, and the authors list ranks active writers by published output. Blog
@@ -176,6 +184,40 @@ account answers `403`.
 - **Cleanup** — deleting a blog removes its comments, likes and bookmarks
   together before the blog row itself.
 
+## Local setup scripts
+
+Copy `server/.env.example` to `server/.env` and fill in the MongoDB URI, JWT
+secret and client origins. The seeded demo accounts all use the password
+`Password123`:
+
+| Email | Role |
+|---|---|
+| `admin@blogsphere.dev` | Admin dashboard and moderation |
+| `aarav@blogsphere.dev` | Author with published posts |
+| `meera@blogsphere.dev` | Author and MongoDB writer |
+| `kabir@blogsphere.dev` | Author with drafts and flagged comment |
+| `reader@blogsphere.dev` | Reader account |
+
+From `server/`:
+
+```bash
+npm run seed
+npm run make-admin -- aarav@blogsphere.dev
+npm run make-admin -- new@example.com --create --name "New Admin" --password "Secret123"
+```
+
+`seed` clears the main collections before inserting the demo catalogue, so run
+it only against a database you are happy to reset. `make-admin` promotes an
+existing email, or creates one with `--create`; it ignores tokens that were
+issued before the promotion, so log in again after changing a role.
+
+## Milestone 8 recap — profiles, media and account security
+
+- Profile read/update, public author pages, authors list and avatar upload
+- JWT verify, password change and hashed forgot/reset token flow
+- Multer cover/avatar uploads with static `/uploads` serving
+- Auth, password reset and contact rate limiters
+
 ## Milestone 7 recap — administration and moderation API
 
 - Contact form storage and admin triage for inquiries
@@ -269,7 +311,8 @@ blogsphere/
 └── server/                    # Express + MongoDB API
     ├── package.json           # dependencies and start/dev scripts
     ├── .env.example           # documented environment template
-    ├── uploads/               # user-uploaded images (gitignored content)
+    ├── scripts/               # seed and make-admin CLI helpers
+    ├── uploads/               # demo covers + gitignored user uploads
     └── src/
         ├── app.js             # Express app, middleware and routes
         ├── server.js          # dotenv, MongoDB, HTTP bootstrap
