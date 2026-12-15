@@ -26,6 +26,7 @@ yarn-error.log*
 .idea/
 Thumbs.db
 
-# user-uploaded media
+# user-uploaded media (keep the dir and the seeded demo covers)
 server/uploads/*
 !server/uploads/.gitkeep
+!server/uploads/seed-cover-*.svg
