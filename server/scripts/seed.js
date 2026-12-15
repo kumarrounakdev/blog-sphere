@@ -193,10 +193,73 @@ async function run() {
     createdBlogs.push(record);
   }
 
+  console.log('Seeding comments...');
+  const commentSeeds = [
+    { blog: 0, author: 'meera', content: 'The microtask queue explanation finally made this click for me. Bookmarking!' },
+    { blog: 0, author: 'kabir', content: 'I lost an interview question to this exact topic. Not anymore.' },
+    { blog: 1, author: 'meera', content: 'Agree that Context is enough for auth state. We moved a whole dashboard to Redux and regret it.' },
+    { blog: 4, author: 'aarav', content: 'The point about trusting the role from the DB is underrated. Great write-up.' },
+    { blog: 5, author: 'kabir', content: 'Saving this roadmap for my own study plan.' },
+    { blog: 4, author: 'kabir', content: 'Buy cheap followers at spam-link.example.com - guaranteed growth!', flagged: true, reason: 'Spam link' },
+  ];
+
+  const createdComments = [];
+  for (const seed of commentSeeds) {
+    const record = await Comment.create({
+      blog: createdBlogs[seed.blog]._id,
+      author: createdUsers[seed.author]._id,
+      content: seed.content,
+      isFlagged: Boolean(seed.flagged),
+      flagReason: seed.reason || '',
+      flaggedBy: seed.flagged ? [createdUsers.meera._id] : [],
+    });
+
+    createdComments.push(record);
+  }
+
+  console.log('Seeding likes and bookmarks...');
+  const likePairs = [
+    ['meera', 0], ['kabir', 0], ['admin', 0],
+    ['meera', 1], ['kabir', 1],
+    ['aarav', 4], ['admin', 4],
+    ['aarav', 2],
+  ];
+
+  for (const [userKey, blogIndex] of likePairs) {
+    await Like.create({
+      blog: createdBlogs[blogIndex]._id,
+      user: createdUsers[userKey]._id,
+    });
+  }
+
+  for (const blog of createdBlogs) {
+    const count = await Like.countDocuments({ blog: blog._id });
+    await Blog.findByIdAndUpdate(blog._id, { likesCount: count });
+  }
+
+  const bookmarkPairs = [
+    ['kabir', 0], ['kabir', 4], ['meera', 7], ['aarav', 2],
+  ];
+
+  for (const [userKey, blogIndex] of bookmarkPairs) {
+    await Bookmark.create({
+      blog: createdBlogs[blogIndex]._id,
+      user: createdUsers[userKey]._id,
+    });
+  }
+
+  console.log('Seeding inquiries...');
+  await ContactMessage.create([
+    { name: 'Riya Nair', email: 'riya@example.com', subject: 'Guest post idea', message: 'Hi! I would love to write a guest post about testing MERN apps.', status: 'new' },
+    { name: 'Dev Patel', email: 'dev@example.com', subject: 'Bug report', message: 'The tag filter on the blogs page resets when I change pages.', status: 'read' },
+    { name: 'Sana Rao', email: 'sana@example.com', subject: 'Collaboration', message: 'I am building a similar capstone - would love to compare notes!', status: 'new' },
+  ]);
+
   console.log('\nSeed complete.');
   console.log(`  Users:      ${Object.keys(createdUsers).length}`);
   console.log(`  Categories: ${Object.keys(categoryMap).length}`);
   console.log(`  Blogs:      ${createdBlogs.length} (${createdBlogs.filter((blog) => blog.status === 'published').length} published)`);
+  console.log(`  Comments:   ${createdComments.length}`);
   console.log(`\nDemo accounts (password: ${PASSWORD})`);
   console.log('  Admin: admin@blogsphere.dev');
   console.log('  Author: aarav@blogsphere.dev / meera@blogsphere.dev / kabir@blogsphere.dev');
