@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../hooks/useTheme';
+import Avatar from '../common/Avatar';
+import { IconClose, IconMenu, IconMoon, IconSun } from '../common/Icons';
 
 const links = [
   { label: 'Home', to: '/', end: true },
@@ -8,15 +12,24 @@ const links = [
   { label: 'Contact', to: '/contact' },
 ];
 
-function linkClass({ isActive }) {
-  return `nav-link ${isActive ? 'active' : ''}`;
-}
-
 export default function Navbar() {
+  const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
 
   function close() {
     setOpen(false);
+  }
+
+  function linkClass({ isActive }) {
+    return `nav-link ${isActive ? 'active' : ''}`;
+  }
+
+  async function handleLogout() {
+    await logout();
+    close();
+    navigate('/');
   }
 
   return (
@@ -42,10 +55,33 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <div className="nav-user">
-            <Link to="/login" className="btn btn-sm btn-ghost">Log in</Link>
-            <Link to="/register" className="btn btn-sm btn-primary">Sign up</Link>
-          </div>
+          <button
+            type="button"
+            className="icon-btn theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            title="Toggle theme"
+          >
+            {theme === 'dark' ? <IconSun /> : <IconMoon />}
+          </button>
+
+          {user ? (
+            <div className="nav-user">
+              <span className="flex gap-2" style={{ alignItems: 'center' }} title={user.name}>
+                <Avatar user={user} size="sm" />
+                <span className="small" style={{ fontWeight: 600, maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {user.name.split(' ')[0]}
+                </span>
+              </span>
+              <button type="button" className="btn btn-sm btn-outline" onClick={handleLogout}>Log out</button>
+            </div>
+          ) : (
+            <div className="nav-user">
+              <Link to="/login" className="btn btn-sm btn-ghost">Log in</Link>
+              <Link to="/register" className="btn btn-sm btn-primary">Sign up</Link>
+            </div>
+          )}
+
           <button
             type="button"
             className="icon-btn nav-burger"
@@ -53,15 +89,7 @@ export default function Navbar() {
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? (
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            )}
+            {open ? <IconClose /> : <IconMenu />}
           </button>
         </div>
       </div>
