@@ -5,9 +5,16 @@ articles. Built with MongoDB, Express, React and Node.js.
 
 ## Status
 
-**Milestone 9 — local setup and demo data**
+**Milestone 10 — React API integration and authentication**
 
-The API is now easy to bring up from an empty database. An expanded
+The client now reads from the Express API instead of the dummy data set. A
+single fetch wrapper handles tokens, timeouts and errors, while `AuthContext`
+restores sessions and powers login, registration and password recovery pages.
+Home, archive, article, author and contact pages all call the backend; article
+views also support live likes, bookmarks and comments. Vite proxies `/api` and
+`/uploads` so local development needs no CORS exceptions.
+
+Milestone 9 made the API easy to bring up from an empty database. An expanded
 `.env.example` documents Atlas and local MongoDB connections, JWT secrets,
 CORS origins and the optional rate-limit bypass. `npm run seed` fills the
 database with demo users, categories, articles, comments, likes, bookmarks and
@@ -20,9 +27,7 @@ read and update their own profile, upload an avatar, and change or reset a
 password. Public author pages expose a safe profile and paginated published
 posts, and the authors list ranks active writers by published output. Blog
 covers and avatars are stored on disk behind multer checks and served from
-`/uploads`. Auth and contact routes are rate limited. The client still renders
-its public pages from the local dummy data set; wiring it to the API comes
-later.
+`/uploads`. Auth and contact routes are rate limited.
 
 ### Blog API
 
@@ -211,6 +216,21 @@ it only against a database you are happy to reset. `make-admin` promotes an
 existing email, or creates one with `--create`; it ignores tokens that were
 issued before the promotion, so log in again after changing a role.
 
+## Milestone 10 recap — React API integration
+
+- Shared fetch wrapper, query helper, media URL helper and sanitized renderer
+- Auth provider, session restore, route guards and session-aware navbar
+- Home, archive and author pages driven by server filters and pagination
+- Article detail with views, related posts, likers, likes, bookmarks and comments
+- Login, registration, forgot-password and reset-password pages
+- Vite proxy for `/api` and `/uploads` in dev and preview
+
+## Milestone 9 recap — local setup and demo data
+
+- Expanded environment template with Atlas/local database and rate-limit notes
+- `npm run seed` demo catalogue and `npm run make-admin` CLI helper
+- Bundled SVG covers and documented demo accounts
+
 ## Milestone 8 recap — profiles, media and account security
 
 - Profile read/update, public author pages, authors list and avatar upload
@@ -299,13 +319,17 @@ blogsphere/
 │   ├── public/                # static assets (covers, favicon)
 │   └── src/
 │       ├── components/
-│       │   ├── blog/          # BlogCard
-│       │   ├── common/        # shared SVG icons
+│       │   ├── auth/          # ProtectedRoute, AdminRoute
+│       │   ├── blog/          # BlogCard, LikeButton, BookmarkButton, comments
+│       │   ├── common/        # icons and shared async UI states
 │       │   └── layout/        # Layout, Navbar, Footer
-│       ├── data/              # dummy articles, authors and topics
+│       ├── context/           # AuthProvider and useAuth
+│       ├── data/              # original dummy catalogue (legacy)
+│       ├── hooks/             # useTheme
 │       ├── pages/             # route components
+│       ├── services/          # api fetch wrapper and query helpers
 │       ├── styles/            # index.css with design tokens
-│       ├── utils/             # date, reading-time and initial helpers
+│       ├── utils/             # formatting, sanitizing and slug helpers
 │       ├── App.jsx            # route table
 │       └── main.jsx           # BrowserRouter entry point
 └── server/                    # Express + MongoDB API
@@ -399,6 +423,24 @@ The console prints `MongoDB Connected: …` followed by the listening URL.
 Check the probe at http://localhost:5000/health.
 
 Use `npm start` for a production-style run without nodemon.
+
+## Client API layer
+
+The browser talks to the API through `client/src/services/api.js`. It defaults
+to the Vite proxy path `/api/v1`, can be pointed at a full URL with
+`VITE_API_URL`, attaches the stored bearer token, aborts slow requests and
+turns any `success: false` response into an error with a readable message.
+Uploaded image paths are normalised by `mediaUrl`, so `/uploads/...` keeps
+working when the API lives on another origin.
+
+`AuthContext` restores a session from `/auth/me` on startup and exposes
+`login`, `register`, `logout`, `refreshUser` and `updateUser` to the tree. The
+navbar switches between guest and signed-in actions from that context, and the
+theme hook persists the chosen light/dark mode in local storage.
+
+Article content is rendered with a small Markdown-like formatter. It supports
+headings, lists, bold, emphasis, inline code and links, and passes the result
+through DOMPurify before injecting it into the page.
 
 ## Run the client
 
