@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -9,35 +9,23 @@ export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const from = location.state?.from || '/blogs';
+  const from = location.state?.from || '/dashboard';
 
-  useEffect(
-    function () {
-      if (user) {
-        navigate('/blogs', { replace: true });
-      }
-    },
-    [user, navigate]
-  );
+  useEffect(() => {
+    if (user) navigate('/dashboard', { replace: true });
+  }, [user, navigate]);
 
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
-
     if (!form.email.trim() || !form.password) {
       setError('Please fill in both fields.');
       return;
     }
-
     setBusy(true);
     try {
       await login(form.email.trim(), form.password);
-      let landing;
-      if (location.state?.from) {
-        landing = location.state.from;
-      } else {
-        landing = '/blogs';
-      }
+      const landing = location.state?.from || '/dashboard';
       navigate(landing, { replace: true });
     } catch (err) {
       setError(err.message);
@@ -47,7 +35,7 @@ export default function Login() {
   }
 
   function demoLogin(email) {
-    setForm({ email: email, password: 'Password123' });
+    setForm({ email, password: 'Password123' });
   }
 
   return (
@@ -70,11 +58,11 @@ export default function Login() {
               <label className="form-label" htmlFor="password">Password</label>
               <Link to="/forgot-password" className="small" style={{ fontSize: '0.8rem' }}>Forgot password?</Link>
             </div>
-            <input id="password" type="password" className="form-input" placeholder="••••••••" autoComplete="current-password"
+            <input id="password" type="password" className="form-input" placeholder="Password" autoComplete="current-password"
               value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           </div>
           <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy}>
-            {busy ? 'Logging in…' : 'Log in'}
+            {busy ? 'Logging in...' : 'Log in'}
           </button>
         </form>
 
@@ -82,11 +70,11 @@ export default function Login() {
           <strong>Demo accounts</strong> (password: <code>Password123</code>)<br />
           <button type="button" className="btn btn-sm btn-ghost" style={{ padding: '2px 0' }} onClick={() => demoLogin('aarav@blogsphere.dev')}>
             aarav@blogsphere.dev
-          </button> · author
+          </button> - user
           <br />
           <button type="button" className="btn btn-sm btn-ghost" style={{ padding: '2px 0' }} onClick={() => demoLogin('admin@blogsphere.dev')}>
             admin@blogsphere.dev
-          </button> · admin
+          </button> - admin
         </div>
 
         <p className="auth-switch">

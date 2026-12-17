@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { mediaUrl } from '../services/api';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { formatDate, readingTime, renderContent } from '../utils/format.jsx';
 import Avatar from '../components/common/Avatar';
 import LikeButton from '../components/blog/LikeButton';
@@ -15,11 +16,14 @@ import { IconFile, IconEye } from '../components/common/Icons';
 
 export default function BlogDetail() {
   const { slug } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [blog, setBlog] = useState(null);
   const [related, setRelated] = useState([]);
   const [likers, setLikers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
 
   useEffect(
     function () {
@@ -79,6 +83,30 @@ export default function BlogDetail() {
     [slug]
   );
 
+  let isAuthor = false;
+  if (user && blog) {
+    if (blog.author?._id === user._id) {
+      isAuthor = true;
+    } else if (user.role === 'admin') {
+      isAuthor = true;
+    }
+  }
+
+  async function onDelete() {
+    if (!window.confirm('Delete this blog permanently? Its comments, likes and bookmarks will be removed too.')) {
+      return;
+    }
+
+    setStatus('Deleting…');
+    try {
+      await api.del(`/blogs/${blog._id}`);
+      navigate('/dashboard');
+    } catch (err) {
+      setStatus('');
+      setError(err.message);
+    }
+  }
+
   if (loading) return <LoadingSpinner label="Opening article…" />;
 
   if (error === 'notfound') {
@@ -118,6 +146,14 @@ export default function BlogDetail() {
               <span className="small muted flex gap-2"><span>{formatDate(blog.publishedAt)}</span> · <span>{readingTime(blog.content)} min read</span> · <span className="flex gap-1"><IconEye /> {blog.viewsCount}</span></span>
             </span>
           </Link>
+          {isAuthor && (
+            <span className="right" style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+              <Link to={`/blogs/edit/${blog._id}`} className="btn btn-sm btn-outline">Edit</Link>
+              <button type="button" className="btn btn-sm btn-danger" onClick={onDelete} disabled={status === 'Deleting…'}>
+                {status || 'Delete'}
+              </button>
+            </span>
+          )}
         </div>
 
         {blog.coverImage && <img className="article-cover" src={mediaUrl(blog.coverImage)} alt="" onError={(e) => { e.currentTarget.style.opacity = 0.2; }} />}

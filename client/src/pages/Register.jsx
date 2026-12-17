@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -6,36 +6,21 @@ export default function Register() {
   const { register, user } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(
-    function () {
-      if (user) {
-        navigate('/blogs', { replace: true });
-      }
-    },
-    [user, navigate]
-  );
+  useEffect(() => {
+    if (user) navigate('/dashboard', { replace: true });
+  }, [user, navigate]);
 
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '', role: 'reader' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   function validate() {
-    let e = {};
-
-    if (form.name.trim().length < 2) {
-      e.name = 'Name must be at least 2 characters.';
-    }
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
-      e.email = 'Enter a valid email address.';
-    }
-    if (form.password.length < 6) {
-      e.password = 'Password must be at least 6 characters.';
-    }
-    if (form.password !== form.confirm) {
-      e.confirm = 'Passwords do not match.';
-    }
-
+    const e = {};
+    if (form.name.trim().length < 2) e.name = 'Name must be at least 2 characters.';
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = 'Enter a valid email address.';
+    if (form.password.length < 6) e.password = 'Password must be at least 6 characters.';
+    if (form.password !== form.confirm) e.confirm = 'Passwords do not match.';
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -47,8 +32,8 @@ export default function Register() {
 
     setBusy(true);
     try {
-      await register(form.name.trim(), form.email.trim(), form.password, form.role);
-      navigate('/blogs');
+      await register(form.name.trim(), form.email.trim(), form.password, 'user');
+      navigate('/dashboard');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -91,37 +76,9 @@ export default function Register() {
               {errors.confirm && <div className="form-error">{errors.confirm}</div>}
             </div>
           </div>
-          <div className="form-group">
-            <span className="form-label">I want to</span>
-            <div className="role-picker" role="radiogroup" aria-label="Account type">
-              <label className={`role-option${form.role === 'reader' ? ' selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="role"
-                  value="reader"
-                  checked={form.role === 'reader'}
-                  onChange={() => setForm({ ...form, role: 'reader' })}
-                />
-                <span className="role-option-title">Read</span>
-                <span className="role-option-note">Like, comment and bookmark articles.</span>
-              </label>
-              <label className={`role-option${form.role === 'author' ? ' selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="role"
-                  value="author"
-                  checked={form.role === 'author'}
-                  onChange={() => setForm({ ...form, role: 'author' })}
-                />
-                <span className="role-option-title">Write</span>
-                <span className="role-option-note">Publish articles and build a following.</span>
-              </label>
-            </div>
-            <p className="form-hint">You can switch between reading and writing any time from your profile.</p>
-          </div>
 
           <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy}>
-            {busy ? 'Creating account…' : 'Sign up'}
+            {busy ? 'Creating account...' : 'Sign up'}
           </button>
         </form>
 

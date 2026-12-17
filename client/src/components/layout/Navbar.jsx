@@ -3,17 +3,14 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
 import Avatar from '../common/Avatar';
-import { IconClose, IconMenu, IconMoon, IconSun } from '../common/Icons';
-
-const links = [
-  { label: 'Home', to: '/', end: true },
-  { label: 'Blogs', to: '/blogs' },
-  { label: 'About', to: '/about' },
-  { label: 'Contact', to: '/contact' },
-];
+import { IconSun, IconMoon, IconMenu, IconClose } from '../common/Icons';
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, logout, isAdmin } = useAuth();
+  let canWrite = false;
+  if (user) {
+    canWrite = true;
+  }
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -22,18 +19,21 @@ export default function Navbar() {
     setOpen(false);
   }
 
-  function linkClass({ isActive }) {
-    return `nav-link ${isActive ? 'active' : ''}`;
-  }
-
   async function handleLogout() {
     await logout();
     close();
     navigate('/');
   }
 
+  function linkClass(info) {
+    if (info.isActive) {
+      return 'nav-link active';
+    }
+    return 'nav-link ';
+  }
+
   return (
-    <header className="navbar" id="top">
+    <header className="navbar">
       <div className="container navbar-inner">
         <Link to="/" className="brand" onClick={close}>
           <span className="brand-mark" aria-hidden="true">B</span>
@@ -41,17 +41,13 @@ export default function Navbar() {
         </Link>
 
         <nav className={`nav-links ${open ? 'open' : ''}`} aria-label="Main navigation">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={linkClass}
-              onClick={close}
-            >
-              {link.label}
-            </NavLink>
-          ))}
+          <NavLink to="/" end className={linkClass} onClick={close}>Home</NavLink>
+          <NavLink to="/blogs" className={linkClass} onClick={close}>Blogs</NavLink>
+          <NavLink to="/about" className={linkClass} onClick={close}>About</NavLink>
+          <NavLink to="/contact" className={linkClass} onClick={close}>Contact</NavLink>
+          {user && canWrite && <NavLink to="/dashboard" className={linkClass} onClick={close}>Dashboard</NavLink>}
+          {user && <NavLink to="/bookmarks" className={linkClass} onClick={close}>Bookmarks</NavLink>}
+          {isAdmin && <NavLink to="/admin" className={linkClass} onClick={close}>Admin</NavLink>}
         </nav>
 
         <div className="nav-actions">
@@ -67,12 +63,12 @@ export default function Navbar() {
 
           {user ? (
             <div className="nav-user">
-              <span className="flex gap-2" style={{ alignItems: 'center' }} title={user.name}>
+              <Link to="/profile" title="Your profile" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--ink)', textDecoration: 'none' }}>
                 <Avatar user={user} size="sm" />
                 <span className="small" style={{ fontWeight: 600, maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {user.name.split(' ')[0]}
                 </span>
-              </span>
+              </Link>
               <button type="button" className="btn btn-sm btn-outline" onClick={handleLogout}>Log out</button>
             </div>
           ) : (
@@ -87,7 +83,7 @@ export default function Navbar() {
             className="icon-btn nav-burger"
             aria-label="Toggle menu"
             aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
+            onClick={() => setOpen((v) => !v)}
           >
             {open ? <IconClose /> : <IconMenu />}
           </button>
