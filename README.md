@@ -1,11 +1,11 @@
-# BlogSphere
+﻿# BlogSphere
 
 A MERN-stack blogging platform where anyone can read, write and publish
 articles. Built with MongoDB, Express, React and Node.js.
 
 ## Status
 
-**Milestone 10 — React API integration and authentication**
+**Milestone 10 â€” React API integration and authentication**
 
 The client now reads from the Express API instead of the dummy data set. A
 single fetch wrapper handles tokens, timeouts and errors, while `AuthContext`
@@ -151,7 +151,7 @@ account answers `403`.
 |---|---|---|
 | `GET` | `/admin/stats` | Users, blogs, published blogs, drafts, comments and new inquiries |
 | `GET` | `/admin/users?search=&role=` | Accounts with a safe payload, newest first |
-| `PATCH` | `/admin/users/:id/role` | Move an account between reader, author and admin |
+| `PATCH` | `/admin/users/:id/role` | Move an account between user and admin |
 | `PATCH` | `/admin/users/:id/status` | Suspend or reactivate an account |
 | `GET` | `/admin/comments/flagged` | Flagged comments with author and blog populated |
 | `PATCH` | `/admin/comments/:id/dismiss` | Clear a report without deleting the comment |
@@ -175,18 +175,18 @@ account answers `403`.
 
 ### Rules worth knowing
 
-- **Passwords** — hashed with bcrypt, never returned. Changing or resetting a
+- **Passwords** â€” hashed with bcrypt, never returned. Changing or resetting a
   password bumps `tokenVersion` and returns a fresh token.
-- **Rate limits** — register/login, password reset and contact submissions have
+- **Rate limits** â€” register/login, password reset and contact submissions have
   their own limiters. Limits are skipped only when `DISABLE_RATE_LIMIT=true`
   in development or test.
-- **Uploads** — only JPEG, PNG and WebP are accepted. Filenames are random and
+- **Uploads** â€” only JPEG, PNG and WebP are accepted. Filenames are random and
   multer errors return JSON, not HTML.
-- **Public profiles** — suspended accounts answer `404`; the public payload
+- **Public profiles** â€” suspended accounts answer `404`; the public payload
   never includes email, password or suspension internals.
-- **Ownership** — blog writes require the author or an admin. Admin role
+- **Ownership** â€” blog writes require the author or an admin. Admin role
   changes and suspensions go through the admin panel.
-- **Cleanup** — deleting a blog removes its comments, likes and bookmarks
+- **Cleanup** â€” deleting a blog removes its comments, likes and bookmarks
   together before the blog row itself.
 
 ## Local setup scripts
@@ -198,10 +198,10 @@ secret and client origins. The seeded demo accounts all use the password
 | Email | Role |
 |---|---|
 | `admin@blogsphere.dev` | Admin dashboard and moderation |
-| `aarav@blogsphere.dev` | Author with published posts |
-| `meera@blogsphere.dev` | Author and MongoDB writer |
-| `kabir@blogsphere.dev` | Author with drafts and flagged comment |
-| `reader@blogsphere.dev` | Reader account |
+| `aarav@blogsphere.dev` | User (demo posts) |
+| `meera@blogsphere.dev` | User (demo posts) |
+| `kabir@blogsphere.dev` | User (drafts/comments) |
+| `reader@blogsphere.dev` | User (reader account) |
 
 From `server/`:
 
@@ -216,7 +216,7 @@ it only against a database you are happy to reset. `make-admin` promotes an
 existing email, or creates one with `--create`; it ignores tokens that were
 issued before the promotion, so log in again after changing a role.
 
-## Milestone 10 recap — React API integration
+## Milestone 10 recap â€” React API integration
 
 - Shared fetch wrapper, query helper, media URL helper and sanitized renderer
 - Auth provider, session restore, route guards and session-aware navbar
@@ -225,27 +225,27 @@ issued before the promotion, so log in again after changing a role.
 - Login, registration, forgot-password and reset-password pages
 - Vite proxy for `/api` and `/uploads` in dev and preview
 
-## Milestone 9 recap — local setup and demo data
+## Milestone 9 recap â€” local setup and demo data
 
 - Expanded environment template with Atlas/local database and rate-limit notes
 - `npm run seed` demo catalogue and `npm run make-admin` CLI helper
 - Bundled SVG covers and documented demo accounts
 
-## Milestone 8 recap — profiles, media and account security
+## Milestone 8 recap â€” profiles, media and account security
 
 - Profile read/update, public author pages, authors list and avatar upload
 - JWT verify, password change and hashed forgot/reset token flow
 - Multer cover/avatar uploads with static `/uploads` serving
 - Auth, password reset and contact rate limiters
 
-## Milestone 7 recap — administration and moderation API
+## Milestone 7 recap â€” administration and moderation API
 
 - Contact form storage and admin triage for inquiries
 - Admin stats, user search, role changes and suspension controls
 - Flagged-comment queue with dismiss
 - Admin blog list, feature toggle and cascade delete
 
-## Milestone 6 recap — engagement API
+## Milestone 6 recap â€” engagement API
 
 - `Comment`, `Like` and `Bookmark` models, with unique blog-and-user pairs for
   likes and bookmarks
@@ -257,7 +257,7 @@ issued before the promotion, so log in again after changing a role.
   public blog reads
 - Cascade cleanup of comments, likes and bookmarks when a blog is deleted
 
-## Milestone 5 recap — blog content API
+## Milestone 5 recap â€” blog content API
 
 - `Category` and `Blog` models with unique slugs, tag normalisation and a text
   index for search
@@ -269,7 +269,7 @@ issued before the promotion, so log in again after changing a role.
 - Tag listing and a popularity ranking built from published blogs
 - Dashboard totals for an author's drafts, published posts, views and likes
 
-## Milestone 4 recap — accounts and JWT authentication
+## Milestone 4 recap â€” accounts and JWT authentication
 
 - `User` model with bcrypt-hashed passwords and safe serialisation
 - `POST /auth/register`, `POST /auth/login`, `GET /auth/me`,
@@ -279,7 +279,7 @@ issued before the promotion, so log in again after changing a role.
   stale-token checks
 - Logout increments `tokenVersion`, invalidating earlier tokens
 
-## Milestone 3 recap — Express server and MongoDB
+## Milestone 3 recap â€” Express server and MongoDB
 
 - Express app with CORS allowlist from `CLIENT_URL`, JSON parsing up to 1 MB
   and `morgan` request logs
@@ -289,7 +289,7 @@ issued before the promotion, so log in again after changing a role.
 - JSON 404 for unknown routes and a central error handler
 - HTTP server boots only after MongoDB connects; `SIGINT`/`SIGTERM` close both
 
-## Milestone 2 recap — public pages
+## Milestone 2 recap â€” public pages
 
 All public pages share one layout and every navigation is client-side.
 
@@ -303,7 +303,7 @@ All public pages share one layout and every navigation is client-side.
 | `/contact` | Contact | Validated contact form with a success state |
 | `*` | 404 | Friendly not-found page with recovery links |
 
-## Milestone 1 recap — static interface
+## Milestone 1 recap â€” static interface
 
 - Vite + React 18 client in `client/`
 - Design tokens (colors, typography, spacing, radii, motion) in
@@ -315,75 +315,75 @@ All public pages share one layout and every navigation is client-side.
 
 ```text
 blogsphere/
-├── client/                    # Vite + React front end
-│   ├── public/                # static assets (covers, favicon)
-│   └── src/
-│       ├── components/
-│       │   ├── auth/          # ProtectedRoute, AdminRoute
-│       │   ├── blog/          # BlogCard, LikeButton, BookmarkButton, comments
-│       │   ├── common/        # icons and shared async UI states
-│       │   └── layout/        # Layout, Navbar, Footer
-│       ├── context/           # AuthProvider and useAuth
-│       ├── data/              # original dummy catalogue (legacy)
-│       ├── hooks/             # useTheme
-│       ├── pages/             # route components
-│       ├── services/          # api fetch wrapper and query helpers
-│       ├── styles/            # index.css with design tokens
-│       ├── utils/             # formatting, sanitizing and slug helpers
-│       ├── App.jsx            # route table
-│       └── main.jsx           # BrowserRouter entry point
-└── server/                    # Express + MongoDB API
-    ├── package.json           # dependencies and start/dev scripts
-    ├── .env.example           # documented environment template
-    ├── scripts/               # seed and make-admin CLI helpers
-    ├── uploads/               # demo covers + gitignored user uploads
-    └── src/
-        ├── app.js             # Express app, middleware and routes
-        ├── server.js          # dotenv, MongoDB, HTTP bootstrap
-        ├── config/
-        │   └── db.js          # Mongoose connection helper
-        ├── controllers/
-        │   ├── adminController.js    # stats, users, moderation, blogs
-        │   ├── authController.js    # auth, password change/reset
-        │   ├── blogController.js    # blog reads, writes, covers
-        │   ├── bookmarkController.js# saved blogs and status checks
-        │   ├── categoryController.js# category reads and admin writes
-        │   ├── commentController.js # comment reads, writes, flags
-        │   ├── inquiryController.js # contact form and admin triage
-        │   ├── likeController.js    # likes, status and likers
-        │   ├── tagController.js     # tag listing and popularity
-        │   └── userController.js    # profile, authors, avatars
-        ├── middleware/
-        │   ├── authMiddleware.js    # protect and optionalAuth
-        │   ├── errorHandler.js      # JSON 404 and error handler
-        │   ├── rateLimiter.js       # auth/reset/contact limits
-        │   ├── roleMiddleware.js    # role-based access checks
-        │   └── uploadMiddleware.js  # multer image uploads
-        ├── models/
-        │   ├── Blog.js        # article schema, tags and text index
-        │   ├── Bookmark.js    # saved blog and user, unique pair
-        │   ├── Category.js    # topic schema and findOrCreate
-        │   ├── Comment.js     # comment content and moderation fields
-        │   ├── ContactMessage.js # contact form and triage status
-        │   ├── Like.js        # blog and user, unique pair
-        │   └── User.js        # schema, hashing and safe output
-        ├── routes/
-        │   ├── adminRoutes.js # /api/v1/admin
-        │   ├── authRoutes.js  # /api/v1/auth
-        │   ├── blogRoutes.js  # /api/v1/blogs with comments and likes
-        │   ├── bookmarkRoutes.js # /api/v1/bookmarks
-        │   ├── categoryRoutes.js # /api/v1/categories
-        │   ├── commentRoutes.js # /api/v1/comments
-        │   ├── healthRoutes.js# GET /health probe
-        │   ├── inquiryRoutes.js # /api/v1/inquiries
-        │   ├── tagRoutes.js   # /api/v1/tags
-        │   ├── uploadRoutes.js# /api/v1/uploads
-        │   └── userRoutes.js  # /api/v1/users
-        └── utils/
-            ├── escapeRegex.js # safe RegExp input
-            ├── generateToken.js # JWT signing helper
-            ├── mailer.js      # password reset link helper
-            └── slugify.js     # slug generation
+â”œâ”€â”€ client/                    # Vite + React front end
+â”‚   â”œâ”€â”€ public/                # static assets (covers, favicon)
+â”‚   â””â”€â”€ src/
+â”‚       â”œâ”€â”€ components/
+â”‚       â”‚   â”œâ”€â”€ auth/          # ProtectedRoute, AdminRoute
+â”‚       â”‚   â”œâ”€â”€ blog/          # BlogCard, LikeButton, BookmarkButton, comments
+â”‚       â”‚   â”œâ”€â”€ common/        # icons and shared async UI states
+â”‚       â”‚   â””â”€â”€ layout/        # Layout, Navbar, Footer
+â”‚       â”œâ”€â”€ context/           # AuthProvider and useAuth
+â”‚       â”œâ”€â”€ data/              # original dummy catalogue (legacy)
+â”‚       â”œâ”€â”€ hooks/             # useTheme
+â”‚       â”œâ”€â”€ pages/             # route components
+â”‚       â”œâ”€â”€ services/          # api fetch wrapper and query helpers
+â”‚       â”œâ”€â”€ styles/            # index.css with design tokens
+â”‚       â”œâ”€â”€ utils/             # formatting, sanitizing and slug helpers
+â”‚       â”œâ”€â”€ App.jsx            # route table
+â”‚       â””â”€â”€ main.jsx           # BrowserRouter entry point
+â””â”€â”€ server/                    # Express + MongoDB API
+    â”œâ”€â”€ package.json           # dependencies and start/dev scripts
+    â”œâ”€â”€ .env.example           # documented environment template
+    â”œâ”€â”€ scripts/               # seed and make-admin CLI helpers
+    â”œâ”€â”€ uploads/               # demo covers + gitignored user uploads
+    â””â”€â”€ src/
+        â”œâ”€â”€ app.js             # Express app, middleware and routes
+        â”œâ”€â”€ server.js          # dotenv, MongoDB, HTTP bootstrap
+        â”œâ”€â”€ config/
+        â”‚   â””â”€â”€ db.js          # Mongoose connection helper
+        â”œâ”€â”€ controllers/
+        â”‚   â”œâ”€â”€ adminController.js    # stats, users, moderation, blogs
+        â”‚   â”œâ”€â”€ authController.js    # auth, password change/reset
+        â”‚   â”œâ”€â”€ blogController.js    # blog reads, writes, covers
+        â”‚   â”œâ”€â”€ bookmarkController.js# saved blogs and status checks
+        â”‚   â”œâ”€â”€ categoryController.js# category reads and admin writes
+        â”‚   â”œâ”€â”€ commentController.js # comment reads, writes, flags
+        â”‚   â”œâ”€â”€ inquiryController.js # contact form and admin triage
+        â”‚   â”œâ”€â”€ likeController.js    # likes, status and likers
+        â”‚   â”œâ”€â”€ tagController.js     # tag listing and popularity
+        â”‚   â””â”€â”€ userController.js    # profile, authors, avatars
+        â”œâ”€â”€ middleware/
+        â”‚   â”œâ”€â”€ authMiddleware.js    # protect and optionalAuth
+        â”‚   â”œâ”€â”€ errorHandler.js      # JSON 404 and error handler
+        â”‚   â”œâ”€â”€ rateLimiter.js       # auth/reset/contact limits
+        â”‚   â”œâ”€â”€ roleMiddleware.js    # role-based access checks
+        â”‚   â””â”€â”€ uploadMiddleware.js  # multer image uploads
+        â”œâ”€â”€ models/
+        â”‚   â”œâ”€â”€ Blog.js        # article schema, tags and text index
+        â”‚   â”œâ”€â”€ Bookmark.js    # saved blog and user, unique pair
+        â”‚   â”œâ”€â”€ Category.js    # topic schema and findOrCreate
+        â”‚   â”œâ”€â”€ Comment.js     # comment content and moderation fields
+        â”‚   â”œâ”€â”€ ContactMessage.js # contact form and triage status
+        â”‚   â”œâ”€â”€ Like.js        # blog and user, unique pair
+        â”‚   â””â”€â”€ User.js        # schema, hashing and safe output
+        â”œâ”€â”€ routes/
+        â”‚   â”œâ”€â”€ adminRoutes.js # /api/v1/admin
+        â”‚   â”œâ”€â”€ authRoutes.js  # /api/v1/auth
+        â”‚   â”œâ”€â”€ blogRoutes.js  # /api/v1/blogs with comments and likes
+        â”‚   â”œâ”€â”€ bookmarkRoutes.js # /api/v1/bookmarks
+        â”‚   â”œâ”€â”€ categoryRoutes.js # /api/v1/categories
+        â”‚   â”œâ”€â”€ commentRoutes.js # /api/v1/comments
+        â”‚   â”œâ”€â”€ healthRoutes.js# GET /health probe
+        â”‚   â”œâ”€â”€ inquiryRoutes.js # /api/v1/inquiries
+        â”‚   â”œâ”€â”€ tagRoutes.js   # /api/v1/tags
+        â”‚   â”œâ”€â”€ uploadRoutes.js# /api/v1/uploads
+        â”‚   â””â”€â”€ userRoutes.js  # /api/v1/users
+        â””â”€â”€ utils/
+            â”œâ”€â”€ escapeRegex.js # safe RegExp input
+            â”œâ”€â”€ generateToken.js # JWT signing helper
+            â”œâ”€â”€ mailer.js      # password reset link helper
+            â””â”€â”€ slugify.js     # slug generation
 ```
 
 ## Run the API
@@ -419,7 +419,7 @@ npm install
 npm run dev
 ```
 
-The console prints `MongoDB Connected: …` followed by the listening URL.
+The console prints `MongoDB Connected: â€¦` followed by the listening URL.
 Check the probe at http://localhost:5000/health.
 
 Use `npm start` for a production-style run without nodemon.
@@ -464,7 +464,23 @@ npm run preview
 
 `main.jsx` wraps the app in `BrowserRouter`. `App.jsx` declares a single
 parent route that renders `Layout`, and each page is a child route rendered
-through `<Outlet />`. A small `ScrollToTop` helper resets scroll on navigation.
+through `<Outlet />`. Protected pages use `ProtectedRoute`; admin pages use
+`AdminRoute` (redirects non-admin users to home).
+
+| Route | Access | Page |
+|---|---|---|
+| `/` | Public | Home |
+| `/blogs` | Public | Blog listing (search/filter/sort/pagination) |
+| `/blogs/:slug` | Public | Blog detail (likes, bookmarks, comments) |
+| `/authors/:id` | Public | Author profile |
+| `/about`, `/contact` | Public | About and contact form |
+| `/login`, `/register` | Public | Auth |
+| `/dashboard` | Logged in | User dashboard (published/drafts/stats) |
+| `/blogs/create` | Logged in | Create blog |
+| `/blogs/edit/:id` | Logged in | Edit blog |
+| `/bookmarks` | Logged in | Saved blogs |
+| `/profile` | Logged in | Profile and password |
+| `/admin/*` | Admin only | Overview, blogs, users, categories, inquiries |
 
 Search and category state live in the URL:
 
@@ -473,9 +489,16 @@ Search and category state live in the URL:
 /blogs?category=mongodb
 ```
 
+## Postman
+
+Import `docs/BlogSphere_Postman.json` into Postman. Set `baseUrl` to
+`http://localhost:5000/api/v1`, then log in and copy the JWT into `token`.
+The collection includes the 50 required API routes from the capstone spec.
+
 ## Design tokens
 
 All colors, font families, type sizes, spacing, radii, shadows and motion
 values live as CSS custom properties on `:root` in
 `client/src/styles/index.css`. Components only reference those variables, so
 the palette and rhythm can be changed in one place.
+
