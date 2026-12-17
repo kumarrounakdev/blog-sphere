@@ -1,4 +1,4 @@
-require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
+﻿require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 
 const mongoose = require('mongoose');
 const connectDB = require('../src/config/db');
@@ -26,10 +26,10 @@ const categories = [
 
 const users = [
   { name: 'Ananya Sharma', email: 'admin@blogsphere.dev', role: 'admin', bio: 'Platform maintainer at BlogSphere. Loves clean APIs and clean CSS.', socialLinks: { github: 'https://github.com/ananya', twitter: 'https://twitter.com/ananya', linkedin: 'https://linkedin.com/in/ananya' } },
-  { name: 'Aarav Mehta', email: 'aarav@blogsphere.dev', role: 'author', bio: 'Frontend developer writing about React, design systems and the joy of tiny components.', socialLinks: { github: 'https://github.com/aarav', twitter: 'https://twitter.com/aarav', linkedin: '' } },
-  { name: 'Meera Iyer', email: 'meera@blogsphere.dev', role: 'author', bio: 'Backend engineer. MongoDB whisperer. I write about databases and Node.js internals.', socialLinks: { github: 'https://github.com/meera', twitter: '', linkedin: 'https://linkedin.com/in/meera' } },
-  { name: 'Kabir Khan', email: 'kabir@blogsphere.dev', role: 'author', bio: 'Full-stack student documenting his MERN journey one bug at a time.', socialLinks: { github: 'https://github.com/kabir', twitter: 'https://twitter.com/kabir', linkedin: '' } },
-  { name: 'Priya Nair', email: 'reader@blogsphere.dev', role: 'reader', bio: 'Reader first. Learning React one article at a time.', socialLinks: { github: '', twitter: '', linkedin: '' } },
+  { name: 'Aarav Mehta', email: 'aarav@blogsphere.dev', role: 'user', bio: 'Frontend developer writing about React, design systems and the joy of tiny components.', socialLinks: { github: 'https://github.com/aarav', twitter: 'https://twitter.com/aarav', linkedin: '' } },
+  { name: 'Meera Iyer', email: 'meera@blogsphere.dev', role: 'user', bio: 'Backend engineer. MongoDB whisperer. I write about databases and Node.js internals.', socialLinks: { github: 'https://github.com/meera', twitter: '', linkedin: 'https://linkedin.com/in/meera' } },
+  { name: 'Kabir Khan', email: 'kabir@blogsphere.dev', role: 'user', bio: 'Full-stack student documenting his MERN journey one bug at a time.', socialLinks: { github: 'https://github.com/kabir', twitter: 'https://twitter.com/kabir', linkedin: '' } },
+  { name: 'Priya Nair', email: 'reader@blogsphere.dev', role: 'user', bio: 'Reader first. Learning React one article at a time.', socialLinks: { github: '', twitter: '', linkedin: '' } },
 ];
 
 const blogs = [
@@ -275,3 +275,4 @@ run().catch(async (error) => {
   } catch {}
   process.exit(1);
 });
+

@@ -10,9 +10,9 @@ async function register(req, res, next) {
       return res.status(400).json({ success: false, message: 'Name, email and password are required' });
     }
 
-    // Admin can never be chosen during signup.
-    if (role !== undefined && role !== 'reader' && role !== 'author') {
-      return res.status(400).json({ success: false, message: 'Role must be reader or author' });
+    // Public signup always creates a normal user account.
+    if (role !== undefined && role !== 'user') {
+      return res.status(400).json({ success: false, message: 'Role must be user' });
     }
 
     const exists = await User.findOne({ email: email.toLowerCase() });
@@ -20,7 +20,7 @@ async function register(req, res, next) {
       return res.status(400).json({ success: false, message: 'An account with this email already exists' });
     }
 
-    const user = await User.create({ name, email, password, role: role || 'reader' });
+    const user = await User.create({ name, email, password, role: 'user' });
 
     return res.status(201).json({
       success: true,

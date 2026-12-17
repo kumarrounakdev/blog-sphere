@@ -52,7 +52,7 @@ async function getUsers(req, res, next) {
       filter.$or = [{ name: pattern }, { email: pattern }];
     }
 
-    if (['reader', 'author', 'admin'].includes(role)) {
+    if (['user', 'admin'].includes(role)) {
       filter.role = role;
     }
 
@@ -79,10 +79,10 @@ async function changeUserRole(req, res, next) {
 
     const { role } = req.body;
 
-    if (!['reader', 'author', 'admin'].includes(role)) {
+    if (!['user', 'admin'].includes(role)) {
       return res.status(400).json({
         success: false,
-        message: 'Role must be reader, author or admin',
+        message: 'Role must be user or admin',
       });
     }
 

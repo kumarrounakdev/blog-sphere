@@ -23,10 +23,10 @@ async function updateProfile(req, res, next) {
     const user = await User.findById(req.user._id);
 
     if (role !== undefined && role !== user.role) {
-      if (!['reader', 'author', 'admin'].includes(role)) {
+      if (!['user', 'admin'].includes(role)) {
         return res.status(400).json({
           success: false,
-          message: 'Role must be reader, author or admin',
+          message: 'Role must be user or admin',
         });
       }
 
@@ -91,7 +91,7 @@ async function getAuthors(req, res, next) {
   try {
     // Count published blogs per author so the page can show real totals.
     const authors = await User.aggregate([
-      { $match: { role: { $in: ['author', 'admin'] }, isSuspended: { $ne: true } } },
+      { $match: { role: { $in: ['user', 'admin'] }, isSuspended: { $ne: true } } },
       {
         $lookup: {
           from: 'blogs',

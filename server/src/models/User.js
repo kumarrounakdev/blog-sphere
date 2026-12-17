@@ -28,10 +28,10 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       enum: {
-        values: ['reader', 'author', 'admin'],
-        message: 'Role must be reader, author or admin',
+        values: ['user', 'admin'],
+        message: 'Role must be user or admin',
       },
-      default: 'reader',
+      default: 'user',
     },
     avatar: { type: String, default: '' },
     bio: {
