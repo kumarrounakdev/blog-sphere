@@ -5,7 +5,7 @@ BlogSphere is a full-stack MERN blogging platform where users can read, write, a
 **Live demo:** https://blog-sphere-lv7k.vercel.app  
 **Backend API:** https://blog-sphere-8d85.onrender.com (health: `/health`, API base: `/api/v1`)
 
-## What Recruiters Can See in This Project
+## Project Highlights
 
 - **End-to-end MERN implementation:** React (Vite) frontend + Express/Node.js API + MongoDB/Mongoose.
 - **Auth & security:** JWT login/register, bcrypt password hashing, protected routes, RBAC (`user` / `admin`), rate limiting, password reset flow.
